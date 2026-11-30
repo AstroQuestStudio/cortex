@@ -14,6 +14,10 @@ than grep + read. Local, instant, source-available.
 
 **by [AstroQuest](https://astroquest.fr)** · [astroquest.fr/cortex](https://astroquest.fr/cortex) · [Français](README.fr.md) · [Spec](docs/SPEC.md) · [Benchmarks](docs/BENCHMARKS.md) · [Architecture](docs/ARCHITECTURE.md)
 
+<img src="docs/assets/brain.png" width="900" alt="The Cortex Brain: the call graph of Recoil, a public game engine (78,059 symbols, 75,965 resolved calls), folders as circles, with the symbols an agent just queried lit up.">
+
+<sub><b>Cortex 1.0, the Brain</b> (<code>cortex app</code>): every symbol and every call Cortex resolved in <a href="https://github.com/beyond-all-reason/RecoilEngine">Recoil</a>, a public game engine (78,059 symbols, 75,965 calls), drawn live. The bright spots are what an agent just asked about.</sub>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-dark.svg">
   <img src="docs/assets/demo-light.svg" width="900" alt="A Cortex session on hono: find locates parseFormData, card shows its signature, callers and tests, read prints the function, impact lists 10 dependents and 4 tests to rerun. About 1,070 tokens, versus about 9,000 with grep and file reads.">
@@ -262,6 +266,13 @@ args = ["mcp"]
 
 Tell your agent to use Cortex before grep: the [skill](skills/cortex/SKILL.md) is a ready-made
 instruction block you can paste into `AGENTS.md`, `CLAUDE.md` or your rules file.
+
+## Cortex for humans
+
+Agents use Cortex through MCP; **you** use it through `cortex app`: a window without a browser bar that opens on the **Brain**, the graph of your code. Zoom from folders down to function names; Ctrl K searches with the real engine time; the card, the code and the impact of any symbol are one click away. Read-only, local, works offline. Details and measured numbers: [docs/APP.md](docs/APP.md).
+
+<p align="center"><img src="docs/assets/brain-zoom.png" width="900" alt="Zoomed in on the Brain: folders, files and function names of Recoil, with the call edges between them."></p>
+<p align="center"><img src="docs/assets/app.png" width="900" alt="The search view of cortex app on hono: results as you type with the engine time, and the code of the selected function."></p>
 
 ## Tools
 

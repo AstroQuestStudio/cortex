@@ -14,6 +14,10 @@ moins de tokens que grep + lecture de fichiers. Local, instantané, code source 
 
 **par [AstroQuest](https://astroquest.fr)** · [astroquest.fr/cortex](https://astroquest.fr/cortex) · [English](README.md) · [Spécification](docs/SPEC.md) · [Bancs](docs/BENCHMARKS.md) · [Architecture](docs/ARCHITECTURE.md)
 
+<img src="docs/assets/brain.png" width="900" alt="Le cerveau de Cortex : le graphe d'appels de Recoil, un moteur de jeu public (78 059 symboles, 75 965 appels résolus), dossiers en cercles, avec en lumière les symboles qu'un agent vient de consulter.">
+
+<sub><b>Cortex 1.0, le cerveau</b> (<code>cortex app</code>) : chaque symbole et chaque appel résolu par Cortex dans <a href="https://github.com/beyond-all-reason/RecoilEngine">Recoil</a>, un moteur de jeu public (78 059 symboles, 75 965 appels), dessiné en direct. Les points brillants sont ce qu'un agent vient d'interroger.</sub>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-dark.svg">
   <img src="docs/assets/demo-light.svg" width="900" alt="Une session Cortex sur hono : find trouve parseFormData, card montre sa signature, ses appelants et ses tests, read affiche la fonction, impact liste 10 dépendants et 4 tests à relancer. Environ 1 070 tokens, contre environ 9 000 avec grep et lecture de fichiers.">
@@ -230,6 +234,13 @@ outils (`cortex_run` et `cortex_find`) au lieu de 23 (voir [docs/RUN.md](docs/RU
   `args = ["mcp"]`.
 - **VS Code** (`.vscode/mcp.json`) :
   `{ "servers": { "cortex": { "type": "stdio", "command": "cortex", "args": ["mcp"] } } }`
+
+## Cortex pour les humains
+
+Les agents utilisent Cortex par MCP ; **vous**, vous l'utilisez avec `cortex app` : une fenêtre sans barre de navigateur qui s'ouvre sur le **cerveau**, le graphe de votre code. On zoome des dossiers jusqu'aux noms de fonctions ; Ctrl K cherche avec le temps réel du moteur ; la fiche, le code et l'impact de chaque symbole sont à un clic. Lecture seule, local, hors ligne. Détails et mesures : [docs/APP.md](docs/APP.md).
+
+<p align="center"><img src="docs/assets/brain-zoom.png" width="900" alt="Zoom sur le cerveau : dossiers, fichiers et noms de fonctions de Recoil, avec les appels entre eux."></p>
+<p align="center"><img src="docs/assets/app.png" width="900" alt="La recherche de cortex app sur hono : résultats au fil de la frappe avec le temps du moteur, et le code de la fonction choisie."></p>
 
 ## Les outils
 
