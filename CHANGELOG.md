@@ -6,6 +6,13 @@ All notable changes to Cortex are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-11-30
+
+### Fixed
+- `cortex app`: on Windows, Edge could show its "we are now syncing your browsing data" window (it signed the
+  Windows account into the app's dedicated profile). The app window now starts with sync and implicit sign-in
+  turned off. Checked on a fresh profile: the window appears without the prompt.
+
 ## [1.0.0] — 2026-11-30
 
 ### Added
@@ -428,7 +435,8 @@ First public release of **Cortex by AstroQuest**.
   `<P>_SSH_PORT`, `<P>_LOGIN`, `<P>_SSH_KEY_PATH`, `<P>_LABEL`) and never copies other keys.
 - `CORTEX_HOME` overrides the data directory (`~/.cortex`).
 
-[Unreleased]: https://github.com/AstroQuestStudio/cortex/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/AstroQuestStudio/cortex/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/AstroQuestStudio/cortex/releases/tag/v1.0.1
 [1.0.0]: https://github.com/AstroQuestStudio/cortex/releases/tag/v1.0.0
 [0.8.0]: https://github.com/AstroQuestStudio/cortex/releases/tag/v0.8.0
 [0.7.0]: https://github.com/AstroQuestStudio/cortex/releases/tag/v0.7.0

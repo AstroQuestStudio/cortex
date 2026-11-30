@@ -699,14 +699,27 @@ pub fn navigateurs_candidats() -> Vec<PathBuf> {
     v
 }
 
+/// Arguments du navigateur en mode application. Le profil est dédié et sans synchronisation : sans
+/// `--disable-sync`, Edge y connecte tout seul le compte Windows de la personne et affiche « Nous
+/// synchronisons maintenant vos données de navigation » (corrigé en 1.0.1, vérifié sur un profil neuf).
+fn args_fenetre(url: &str, profil: &std::path::Path) -> Vec<String> {
+    vec![
+        format!("--app={url}"),
+        format!("--user-data-dir={}", profil.display()),
+        "--window-size=1360,860".to_string(),
+        "--no-first-run".to_string(),
+        "--no-default-browser-check".to_string(),
+        "--disable-sync".to_string(),
+        "--disable-features=msImplicitSignin,msEdgeSyncConsent,msEdgeSigninConsent".to_string(),
+    ]
+}
+
 fn lancer_fenetre(url: &str) -> Option<std::process::Child> {
     let exe = navigateurs_candidats().into_iter().find(|p| p.is_file())?;
     // Profil dédié : une instance à part, donc un processus qui vit autant que la fenêtre.
     let profil = crate::index::cortex_home().join("app-profile");
     std::process::Command::new(exe)
-        .arg(format!("--app={url}"))
-        .arg(format!("--user-data-dir={}", profil.display()))
-        .args(["--window-size=1360,860", "--no-first-run", "--no-default-browser-check"])
+        .args(args_fenetre(url, &profil))
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
@@ -912,6 +925,15 @@ pub fn desinstaller_raccourcis() -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fenetre_sans_synchronisation_ni_premier_lancement() {
+        let a = args_fenetre("http://127.0.0.1:5000/?t=x", std::path::Path::new("profil"));
+        assert!(a.contains(&"--app=http://127.0.0.1:5000/?t=x".to_string()));
+        assert!(a.contains(&"--disable-sync".to_string()), "sans cela, Edge propose de synchroniser le compte Windows");
+        assert!(a.contains(&"--no-first-run".to_string()));
+        assert!(a.iter().any(|x| x.starts_with("--user-data-dir=")));
+    }
     use crate::atlas::tests::clean;
 
     fn ctx(port: u16) -> Ctx {
