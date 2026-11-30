@@ -7,13 +7,13 @@
 mod activity;
 mod aimd;
 mod app;
-mod brain;
 mod atlas;
 mod banc_agent;
 mod batch;
 mod bench;
 mod bench_combo;
 mod bench_run;
+mod brain;
 mod comparatif;
 mod config;
 mod confsym;
@@ -42,9 +42,9 @@ mod profile;
 mod rust_refs;
 mod scrape;
 mod script;
-mod setup;
 mod search;
 mod semantic;
+mod setup;
 mod sourcemap;
 mod stem;
 mod symbol;
@@ -1016,7 +1016,15 @@ fn main() {
                 Ok(r) => {
                     print!("{}", r.texte);
                     eprintln!("[cortex run] {} steps, {:.1}ms", r.etapes.len(), t0.elapsed().as_secs_f64() * 1000.0);
-                    activity::enregistrer("cli", "run", &activity::resume_args(&serde_json::json!({ "script": valeur })), &projet_act, t0.elapsed().as_secs_f64() * 1000.0, r.texte.chars().count(), &activity::ids_consultes(&r.texte));
+                    activity::enregistrer(
+                        "cli",
+                        "run",
+                        &activity::resume_args(&serde_json::json!({ "script": valeur })),
+                        &projet_act,
+                        t0.elapsed().as_secs_f64() * 1000.0,
+                        r.texte.chars().count(),
+                        &activity::ids_consultes(&r.texte),
+                    );
                 }
                 Err(e) => {
                     eprintln!("cortex run : {e}");
@@ -1137,7 +1145,15 @@ fn cmd_outil(nom: &str, appel: outils::Appel, c: Commun) {
     // Journal d'activité (pour `cortex app`) : l'outil, le premier texte de l'appel, la durée, la taille.
     let dbg = format!("{:?}", appel);
     let resume = dbg.split('"').nth(1).unwrap_or("").chars().take(140).collect::<String>();
-    activity::enregistrer("cli", nom, &resume, c.project.as_deref().unwrap_or(""), t0.elapsed().as_secs_f64() * 1000.0, sortie.chars().count(), &activity::ids_consultes(&sortie));
+    activity::enregistrer(
+        "cli",
+        nom,
+        &resume,
+        c.project.as_deref().unwrap_or(""),
+        t0.elapsed().as_secs_f64() * 1000.0,
+        sortie.chars().count(),
+        &activity::ids_consultes(&sortie),
+    );
     eprintln!("[cortex {}] {:.1}ms (atlas)", nom, t0.elapsed().as_secs_f64() * 1000.0);
 }
 
@@ -1450,7 +1466,15 @@ fn cmd_grep(needle: &str, project: Option<String>, case_sensitive: bool, max: us
     let (out, n, scanned) = run_grep_on(&handles, needle, case_sensitive, max, budget);
     print!("{}", out);
     eprintln!("[cortex grep] {} occurrence(s) in {:.1}ms ({} files scanned)", n, t0.elapsed().as_secs_f64() * 1000.0, scanned);
-    activity::enregistrer("cli", "grep", needle, project.as_deref().unwrap_or(""), t0.elapsed().as_secs_f64() * 1000.0, out.chars().count(), &activity::ids_consultes(&out));
+    activity::enregistrer(
+        "cli",
+        "grep",
+        needle,
+        project.as_deref().unwrap_or(""),
+        t0.elapsed().as_secs_f64() * 1000.0,
+        out.chars().count(),
+        &activity::ids_consultes(&out),
+    );
 }
 
 fn cmd_files(pattern: &str, project: Option<String>, max: usize, no_refresh: bool) {
@@ -1459,7 +1483,15 @@ fn cmd_files(pattern: &str, project: Option<String>, max: usize, no_refresh: boo
     let (out, n) = run_files_on(&handles, pattern, max);
     print!("{}", out);
     eprintln!("[cortex files] {} file(s) in {:.1}ms", n, t0.elapsed().as_secs_f64() * 1000.0);
-    activity::enregistrer("cli", "files", pattern, project.as_deref().unwrap_or(""), t0.elapsed().as_secs_f64() * 1000.0, out.chars().count(), &[]);
+    activity::enregistrer(
+        "cli",
+        "files",
+        pattern,
+        project.as_deref().unwrap_or(""),
+        t0.elapsed().as_secs_f64() * 1000.0,
+        out.chars().count(),
+        &[],
+    );
 }
 
 fn cmd_list() {

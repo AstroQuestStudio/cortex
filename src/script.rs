@@ -101,9 +101,7 @@ const OUTILS: &[(&str, &str, &str, &str)] = &[
 fn alias_args(mcp: &str) -> &'static [(&'static str, &'static [&'static str])] {
     match mcp {
         "cortex_find" | "cortex_ask" | "cortex_docs" => &[("question", &["q", "query", "text"])],
-        "cortex_card" | "cortex_outline" | "cortex_read" | "cortex_impact" => {
-            &[("cible", &["id", "target", "symbol", "file", "path"])]
-        }
+        "cortex_card" | "cortex_outline" | "cortex_read" | "cortex_impact" => &[("cible", &["id", "target", "symbol", "file", "path"])],
         "cortex_explain" | "cortex_context" => &[("symbol", &["id", "cible", "target"])],
         "cortex_overview" => &[("dossier", &["dir", "folder", "path"])],
         "cortex_path" => &[("de", &["from", "a"]), ("vers", &["to", "b"])],
@@ -174,9 +172,7 @@ fn parse_keep(v: &Value, ctx: &str) -> Result<Keep, String> {
             "ids" => k.ids = Some(entier(val, &format!("{ctx} keep.ids"))?),
             "lines" => k.lines = Some(entier(val, &format!("{ctx} keep.lines"))?),
             "max_tokens" => k.max_tokens = Some(entier(val, &format!("{ctx} keep.max_tokens"))?),
-            "grep" => {
-                k.grep = Some(val.as_str().ok_or_else(|| format!("{ctx} keep.grep : texte attendu"))?.to_string())
-            }
+            "grep" => k.grep = Some(val.as_str().ok_or_else(|| format!("{ctx} keep.grep : texte attendu"))?.to_string()),
             autre => return Err(format!("{ctx} : clé keep inconnue « {autre} » (ids, lines, grep, max_tokens)")),
         }
     }
@@ -604,9 +600,8 @@ fn rendre(script: &Script, etapes: &[Resultat]) -> String {
         }
         let entete = format!("== {} {}", r.id, r.tool);
         let corps: Vec<&str> = r.affiche.lines().collect();
-        let taille = |n: usize| -> usize {
-            entete.chars().count() + 1 + corps.iter().take(n).map(|l| l.chars().count() + 1).sum::<usize>()
-        };
+        let taille =
+            |n: usize| -> usize { entete.chars().count() + 1 + corps.iter().take(n).map(|l| l.chars().count() + 1).sum::<usize>() };
         let deja = out.chars().count();
         if deja + taille(corps.len()) <= cap {
             out.push_str(&entete);
@@ -813,7 +808,9 @@ mod tests {
     #[test]
     fn budget_tronque_par_etape_et_le_dit() {
         let long = (0..50).map(|i| format!("S:f.rs#g{i} fn L{i}")).collect::<Vec<_>>().join("\n");
-        let sc = parse(r#"[{"id":"a","tool":"find"},{"id":"b","tool":"find"},{"id":"c","tool":"find"},{"return":["a","b","c"],"budget":60}]"#).unwrap();
+        let sc =
+            parse(r#"[{"id":"a","tool":"find"},{"id":"b","tool":"find"},{"id":"c","tool":"find"},{"return":["a","b","c"],"budget":60}]"#)
+                .unwrap();
         let mut ex = |_: &str, _: &Value| -> Result<String, String> { Ok(long.clone()) };
         let r = run(&sc, &mut ex);
         assert!(r.texte.chars().count() <= 60 * 4 + 200, "{}", r.texte.len());
@@ -846,7 +843,8 @@ mod tests {
 
     #[test]
     fn help_outils_inconnus_et_refus_de_recursion() {
-        let (r, appels) = lancer_faux(r#"[{"id":"h","tool":"help","keep":{"lines":3}},{"id":"r","tool":"run"},{"id":"w","tool":"web_fetch"}]"#);
+        let (r, appels) =
+            lancer_faux(r#"[{"id":"h","tool":"help","keep":{"lines":3}},{"id":"r","tool":"run"},{"id":"w","tool":"web_fetch"}]"#);
         assert!(appels.is_empty());
         assert!(r.texte.contains("cortex_run tools") && r.texte.contains("find(question)"));
         assert!(r.texte.matches("outil inconnu").count() == 2, "{}", r.texte);

@@ -69,11 +69,8 @@ fn projet_existant(root: &Path) -> Option<String> {
         .map(|e| e.file_name().to_string_lossy().to_string())
         .collect();
     noms.sort();
-    noms.into_iter().find(|n| {
-        crate::atlas::project_root(n)
-            .map(|r| sans_prefixe_windows(&PathBuf::from(r)).to_lowercase() == cible)
-            .unwrap_or(false)
-    })
+    noms.into_iter()
+        .find(|n| crate::atlas::project_root(n).map(|r| sans_prefixe_windows(&PathBuf::from(r)).to_lowercase() == cible).unwrap_or(false))
 }
 
 /// Commande pour lancer Cortex depuis la config d'un agent : `cortex` si le PATH le trouve (et
@@ -99,7 +96,9 @@ fn lancer_claude(args: &[&str]) -> Option<std::process::Output> {
         Ok(o) => Some(o),
         Err(_) if cfg!(windows) => Command::new("cmd").arg("/C").arg("claude").args(args).stdin(Stdio::null()).output().ok().filter(|o| {
             // `cmd /C` d'une commande introuvable répond 1 avec « n'est pas reconnu »
-            o.status.success() || !String::from_utf8_lossy(&o.stderr).to_lowercase().contains("pas reconnu") && !String::from_utf8_lossy(&o.stderr).to_lowercase().contains("not recognized")
+            o.status.success()
+                || !String::from_utf8_lossy(&o.stderr).to_lowercase().contains("pas reconnu")
+                    && !String::from_utf8_lossy(&o.stderr).to_lowercase().contains("not recognized")
         }),
         Err(_) => None,
     }
@@ -223,7 +222,10 @@ fn verifier_mcp(exe: &Path, profil: &[&str], projet: &str, mot: &str) -> Result<
             Some(1) => vus += 1,
             Some(2) => {
                 vus += 1;
-                outils = v["result"]["tools"].as_array().map(|a| a.iter().filter_map(|t| t["name"].as_str().map(String::from)).collect()).unwrap_or_default();
+                outils = v["result"]["tools"]
+                    .as_array()
+                    .map(|a| a.iter().filter_map(|t| t["name"].as_str().map(String::from)).collect())
+                    .unwrap_or_default();
             }
             Some(3) => {
                 vus += 1;
@@ -286,7 +288,8 @@ pub fn run(o: Options) -> i32 {
     if nf == 0 {
         drop(h);
         if existant.is_none() {
-            let _ = std::fs::remove_dir_all(crate::index::cortex_home().join(&nom)); // pas d'index vide qui traîne
+            let _ = std::fs::remove_dir_all(crate::index::cortex_home().join(&nom));
+            // pas d'index vide qui traîne
         }
         eprintln!(
             "cortex setup: no source file found in {}. Run it from your project folder (or: cortex setup <path>).",
@@ -306,7 +309,8 @@ pub fn run(o: Options) -> i32 {
     // 2. Agent
     let cmd = commande_cortex();
     let profil = profil_mcp(o.full);
-    let (n_outils, car) = crate::mcp::poids_definitions(if o.full { crate::mcp::Profil::CompletEtRun } else { crate::mcp::Profil::CompactEtFind });
+    let (n_outils, car) =
+        crate::mcp::poids_definitions(if o.full { crate::mcp::Profil::CompletEtRun } else { crate::mcp::Profil::CompactEtFind });
     let profil_txt = if o.full {
         format!("full: all {n_outils} tools, about {} tokens of tool definitions", car / 4)
     } else {
@@ -317,8 +321,12 @@ pub fn run(o: Options) -> i32 {
         println!("[2/4] Agent    skipped (--no-register). Claude Code: {ligne_claude}");
     } else {
         match enregistrer_claude(&cmd, &profil, o.force) {
-            Enreg::Fait => println!("[2/4] Agent    Claude Code: MCP server \"cortex\" registered for all your projects (profile {profil_txt})"),
-            Enreg::Deja => println!("[2/4] Agent    Claude Code: MCP server \"cortex\" is already registered (kept; --force to re-register with this profile)"),
+            Enreg::Fait => {
+                println!("[2/4] Agent    Claude Code: MCP server \"cortex\" registered for all your projects (profile {profil_txt})")
+            }
+            Enreg::Deja => println!(
+                "[2/4] Agent    Claude Code: MCP server \"cortex\" is already registered (kept; --force to re-register with this profile)"
+            ),
             Enreg::Absent => println!("[2/4] Agent    Claude Code not found on this machine. If you use it, run: {ligne_claude}"),
             Enreg::Echec(m) => {
                 problemes += 1;
@@ -351,7 +359,10 @@ pub fn run(o: Options) -> i32 {
             } else {
                 problemes += 1;
                 let extrait: String = texte.lines().take(3).collect::<Vec<_>>().join(" | ");
-                println!("[4/4] Check    ! the server started but the test script did not return what was expected (tools: {}). Got: {extrait}", outils.join(", "));
+                println!(
+                    "[4/4] Check    ! the server started but the test script did not return what was expected (tools: {}). Got: {extrait}",
+                    outils.join(", ")
+                );
             }
         }
         Err(e) => {
@@ -380,7 +391,9 @@ pub fn run(o: Options) -> i32 {
     if let Some(f) = &fichier {
         println!("                   cortex outline {f}");
     }
-    println!("  The app:         cortex app   (a window to search your projects and watch your agent; setup --shortcut adds a Start menu icon)");
+    println!(
+        "  The app:         cortex app   (a window to search your projects and watch your agent; setup --shortcut adds a Start menu icon)"
+    );
     if cfg!(windows) {
         println!("  Script mode:     '[{{\"tool\":\"help\"}}]' | cortex run -p {nom} -     (PowerShell)");
     } else {

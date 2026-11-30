@@ -152,13 +152,7 @@ pub fn parse_requete(brut: &[u8]) -> Result<Requete, (u16, &'static str)> {
         let (k, v) = kv.split_once('=').unwrap_or((kv, ""));
         query.insert(decoder(k, true), decoder(v, true));
     }
-    Ok(Requete {
-        methode: methode.to_string(),
-        chemin: decoder(chemin_brut, false),
-        query,
-        en_tetes,
-        corps: brut[fin + 4..].to_vec(),
-    })
+    Ok(Requete { methode: methode.to_string(), chemin: decoder(chemin_brut, false), query, en_tetes, corps: brut[fin + 4..].to_vec() })
 }
 
 /// Lit une requête complète (en-têtes bornés, corps borné par `Content-Length`).
@@ -179,11 +173,7 @@ fn lire_requete(s: &mut TcpStream) -> Result<Requete, (u16, &'static str)> {
         }
     };
     let tete = String::from_utf8_lossy(&buf[..fin]).to_ascii_lowercase();
-    let longueur = tete
-        .lines()
-        .find_map(|l| l.strip_prefix("content-length:"))
-        .and_then(|v| v.trim().parse::<usize>().ok())
-        .unwrap_or(0);
+    let longueur = tete.lines().find_map(|l| l.strip_prefix("content-length:")).and_then(|v| v.trim().parse::<usize>().ok()).unwrap_or(0);
     if longueur > MAX_CORPS {
         return Err((413, "body too large"));
     }
@@ -282,9 +272,12 @@ pub fn router(r: &Requete, ctx: &Ctx) -> Reponse {
     }
     let est_api = r.chemin.starts_with("/api/");
     match (r.methode.as_str(), r.chemin.as_str()) {
-        ("GET", "/favicon.ico") => {
-            Reponse { statut: 200, type_mime: "image/x-icon", corps: ICONE.to_vec(), extra: vec![("Cache-Control", "max-age=86400".into())] }
-        }
+        ("GET", "/favicon.ico") => Reponse {
+            statut: 200,
+            type_mime: "image/x-icon",
+            corps: ICONE.to_vec(),
+            extra: vec![("Cache-Control", "max-age=86400".into())],
+        },
         ("GET", "/") => {
             if !jeton_valide(r, ctx) {
                 return texte(403, "forbidden: open the URL printed by `cortex app` (it carries the token)");
@@ -431,7 +424,11 @@ fn api_brain(projet: &str) -> Reponse {
         statut: 200,
         type_mime: "application/octet-stream",
         corps: blob,
-        extra: vec![("X-Brain-Cache", if cache { "hit" } else { "miss" }.into()), ("X-Brain-Ms", format!("{:.1}", t0.elapsed().as_secs_f64() * 1000.0)), ("X-Brain-Key", cle)],
+        extra: vec![
+            ("X-Brain-Cache", if cache { "hit" } else { "miss" }.into()),
+            ("X-Brain-Ms", format!("{:.1}", t0.elapsed().as_secs_f64() * 1000.0)),
+            ("X-Brain-Key", cle),
+        ],
     }
 }
 
@@ -468,7 +465,11 @@ fn api_script(corps: &[u8]) -> Reponse {
 // ─── Données : projets, fraîcheur, transformation des sorties en lignes ─────────────────────
 
 fn mtime_ms(p: &Path) -> Option<u64> {
-    std::fs::metadata(p).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as u64)
+    std::fs::metadata(p)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_millis() as u64)
 }
 
 fn normaliser(p: &str) -> String {
@@ -852,11 +853,7 @@ pub fn creer_raccourcis(dossiers: &[PathBuf], exe: &Path, icone: &Path) -> Resul
 
 /// Retire `Cortex.lnk` des dossiers donnés ; rend ceux qui ont été retirés.
 pub fn retirer_raccourcis(dossiers: &[PathBuf]) -> Vec<PathBuf> {
-    dossiers
-        .iter()
-        .map(|d| d.join("Cortex.lnk"))
-        .filter(|f| f.is_file() && std::fs::remove_file(f).is_ok())
-        .collect()
+    dossiers.iter().map(|d| d.join("Cortex.lnk")).filter(|f| f.is_file() && std::fs::remove_file(f).is_ok()).collect()
 }
 
 /// `cortex app --install`.
@@ -973,7 +970,9 @@ mod tests {
         let page = String::from_utf8(ok.corps.clone()).unwrap();
         assert!(page.contains("nonce456") && !page.contains("__NONCE__"));
         let csp = &ok.extra.iter().find(|(k, _)| *k == "Content-Security-Policy").unwrap().1;
-        assert!(csp.contains("script-src 'nonce-nonce456'") && csp.contains("default-src 'none'") && csp.contains("frame-ancestors 'none'"));
+        assert!(
+            csp.contains("script-src 'nonce-nonce456'") && csp.contains("default-src 'none'") && csp.contains("frame-ancestors 'none'")
+        );
         // bon jeton mais mauvais Host (DNS rebinding) : refusé
         assert_eq!(router(&requete("GET", "/?t=secret123", Some("evil.example:5000"), &[], ""), &c).statut, 403);
         assert_eq!(router(&requete("GET", "/?t=secret123", None, &[], ""), &c).statut, 400);
@@ -1018,7 +1017,10 @@ mod tests {
         let a = f.as_array().unwrap();
         assert_eq!(a.len(), 3, "{f}");
         assert_eq!(a[0]["project"], "bench-hono");
-        assert_eq!((a[0]["name"].as_str(), a[0]["path"].as_str(), a[0]["lines"].as_str()), (Some("parse"), Some("src/utils/cookie.ts"), Some("109-144")));
+        assert_eq!(
+            (a[0]["name"].as_str(), a[0]["path"].as_str(), a[0]["lines"].as_str()),
+            (Some("parse"), Some("src/utils/cookie.ts"), Some("109-144"))
+        );
         assert_eq!(a[0]["line"], 109);
         assert_eq!(a[0]["role"], "Parse cookies.");
         assert_eq!(a[1]["dirty"], true);
@@ -1097,7 +1099,10 @@ mod tests {
         let (c, _, b) = http(port, "GET", "/api/projects", Some(&t), "");
         let j: Value = serde_json::from_str(&b).unwrap();
         assert_eq!(c, 200);
-        assert!(j["projects"].as_array().unwrap().iter().any(|p| p["name"] == name.as_str() && p["files"] == 1 && p["symbols"] == 2), "{j}");
+        assert!(
+            j["projects"].as_array().unwrap().iter().any(|p| p["name"] == name.as_str() && p["files"] == 1 && p["symbols"] == 2),
+            "{j}"
+        );
         // statut / fraîcheur
         let (_, _, b) = http(port, "GET", &format!("/api/status?project={name}"), Some(&t), "");
         let j: Value = serde_json::from_str(&b).unwrap();
@@ -1191,7 +1196,13 @@ mod tests {
 
     #[test]
     fn script_powershell_echappe_les_apostrophes() {
-        let s = script_raccourci(Path::new("C:/o'brien/Cortex.lnk"), Path::new("C:/x/cortex.exe"), "app --background", Path::new("C:/x/c.ico"), Path::new("C:/x"));
+        let s = script_raccourci(
+            Path::new("C:/o'brien/Cortex.lnk"),
+            Path::new("C:/x/cortex.exe"),
+            "app --background",
+            Path::new("C:/x/c.ico"),
+            Path::new("C:/x"),
+        );
         assert!(s.contains("'C:/o''brien/Cortex.lnk'"), "{s}");
         assert!(s.contains("$s.Arguments='app --background'") && s.contains("IconLocation='C:/x/c.ico'"));
     }

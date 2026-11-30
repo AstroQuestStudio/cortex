@@ -203,7 +203,14 @@ pub fn construire(h: &Handle) -> Brain {
     let files: Vec<BFile> = bruts
         .iter()
         .enumerate()
-        .map(|(i, f)| BFile { path: f.path.clone(), x: lay.fx[i], y: lay.fy[i], r: lay.fr[i], folder: lay.fdossier[i], n: f.symboles.len() as u32 })
+        .map(|(i, f)| BFile {
+            path: f.path.clone(),
+            x: lay.fx[i],
+            y: lay.fy[i],
+            r: lay.fr[i],
+            folder: lay.fdossier[i],
+            n: f.symboles.len() as u32,
+        })
         .collect();
     let layout_ms = t1.elapsed().as_secs_f32() * 1000.0;
     Brain {
@@ -261,7 +268,15 @@ fn empaqueter(r: &[f32], debut: &[usize], adj: &[(u32, f32)], pos: &mut [(f32, f
     let geants: Vec<u32> = (0..m as u32).filter(|&i| r[i as usize] > r95 * 1.5).collect();
     let petit = m <= 48;
     let cell = r95 * 2.0 + 2.0;
-    let tours = if m > 20_000 { 60 } else if m > 3_000 { 90 } else if m > 300 { 130 } else { 200 };
+    let tours = if m > 20_000 {
+        60
+    } else if m > 3_000 {
+        90
+    } else if m > 300 {
+        130
+    } else {
+        200
+    };
     let gap = 1.0f32;
     let gravite = 0.05f32;
     let mut nxt = vec![(0f32, 0f32); m];
@@ -289,7 +304,8 @@ fn empaqueter(r: &[f32], debut: &[usize], adj: &[(u32, f32)], pos: &mut [(f32, f
                 let mini = r[i] + r[j] + gap;
                 if d2 < mini * mini {
                     let d = d2.sqrt();
-                    let (ux, uy) = if d > 1e-4 { (ex / d, ey / d) } else { (((i * 7 + j) % 13) as f32 - 6.0, ((i + j * 5) % 11) as f32 - 5.0) };
+                    let (ux, uy) =
+                        if d > 1e-4 { (ex / d, ey / d) } else { (((i * 7 + j) % 13) as f32 - 6.0, ((i + j * 5) % 11) as f32 - 5.0) };
                     let n = (ux * ux + uy * uy).sqrt().max(1e-4);
                     let f = (mini - d) * 0.5;
                     dx += ux / n * f;
@@ -371,7 +387,15 @@ pub fn mise_en_page(chemins: &[&str], comptes: &[u32], aretes: &[(u32, u32, u32)
                     Some(&d) => d,
                     None => {
                         let d = dossiers.len() as u32;
-                        dossiers.push(BFolder { path: acc.clone(), x: 0.0, y: 0.0, r: 0.0, parent: courant, depth: dossiers[courant as usize].depth.saturating_add(1), n: 0 });
+                        dossiers.push(BFolder {
+                            path: acc.clone(),
+                            x: 0.0,
+                            y: 0.0,
+                            r: 0.0,
+                            parent: courant,
+                            depth: dossiers[courant as usize].depth.saturating_add(1),
+                            n: 0,
+                        });
                         index.insert(acc.clone(), d);
                         d
                     }
@@ -387,8 +411,8 @@ pub fn mise_en_page(chemins: &[&str], comptes: &[u32], aretes: &[(u32, u32, u32)
     for (i, &d) in fdossier.iter().enumerate() {
         enfants[d as usize].push(i as u32);
     }
-    for d in 1..nd {
-        let p = dossiers[d].parent as usize;
+    for (d, dos) in dossiers.iter().enumerate().skip(1) {
+        let p = dos.parent as usize;
         enfants[p].push((nf + d) as u32);
     }
     let mut local = vec![0u32; nf + nd];
@@ -551,7 +575,7 @@ fn pousse_u32(v: &mut Vec<u8>, a: &[u32]) {
 }
 fn pousse_u8(v: &mut Vec<u8>, a: &[u8]) {
     v.extend_from_slice(a);
-    while v.len() % 4 != 0 {
+    while !v.len().is_multiple_of(4) {
         v.push(0);
     }
 }
@@ -632,7 +656,14 @@ pub fn lire_entete(b: &[u8]) -> Option<Entete> {
     if u(4) != VERSION {
         return None;
     }
-    Some(Entete { noeuds: u(8), aretes: u(12), fichiers: u(16), dossiers: u(20), symboles_total: u(24), depuis_cache: u(OFFSET_CACHE) == 1 })
+    Some(Entete {
+        noeuds: u(8),
+        aretes: u(12),
+        fichiers: u(16),
+        dossiers: u(20),
+        symboles_total: u(24),
+        depuis_cache: u(OFFSET_CACHE) == 1,
+    })
 }
 
 // ─── Cache dans le dossier de l'index ───────────────────────────────────────────────────────
@@ -731,7 +762,10 @@ mod tests {
             layout_ms: 2.5,
         };
         let blob = b.serialiser();
-        assert_eq!(lire_entete(&blob), Some(Entete { noeuds: 2, aretes: 1, fichiers: 1, dossiers: 1, symboles_total: 3, depuis_cache: false }));
+        assert_eq!(
+            lire_entete(&blob),
+            Some(Entete { noeuds: 2, aretes: 1, fichiers: 1, dossiers: 1, symboles_total: 3, depuis_cache: false })
+        );
         assert_eq!(blob.len() % 4, (blob.len() - TAILLE_ENTETE) % 4);
         // les positions sont à l'offset 64, en f32 petit-boutiste
         assert_eq!(f32::from_le_bytes(blob[64..68].try_into().unwrap()), 1.0);
@@ -751,7 +785,11 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("cortex-brain-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src/sub")).unwrap();
-        std::fs::write(dir.join("src/a.ts"), "import { gamma } from './sub/c'\nexport function alpha() { return beta() + gamma() }\nexport function beta() { return 1 }\n").unwrap();
+        std::fs::write(
+            dir.join("src/a.ts"),
+            "import { gamma } from './sub/c'\nexport function alpha() { return beta() + gamma() }\nexport function beta() { return 1 }\n",
+        )
+        .unwrap();
         std::fs::write(dir.join("src/sub/c.ts"), "export function gamma() { return 2 }\nexport const DELTA = 3\n").unwrap();
         std::fs::write(dir.join("README.md"), "# Titre\n\ntexte\n").unwrap();
         let (idx, tracked) = crate::index::build_index(name, &dir).unwrap();

@@ -92,11 +92,10 @@ pub fn run(tasks: &Path, out: &Path) {
         let trouves = cles.iter().filter(|i| r_run.texte.contains(i.as_str())).count();
         let top1 = r_sep.etapes.first().map(|r| script::identifiants(&r.complet)).and_then(|v| v.into_iter().next());
         let top1_ok_t = top1.as_ref().is_some_and(|i| r_run.texte.contains(i.as_str()));
-        let attendu_sep = t["expect"].as_array().is_some_and(|a| {
-            a.iter().filter_map(|x| x.as_str()).any(|p| r_sep.etapes.first().is_some_and(|r| r.complet.contains(p)))
-        });
-        let attendu_run =
-            t["expect"].as_array().is_some_and(|a| a.iter().filter_map(|x| x.as_str()).any(|p| r_run.texte.contains(p)));
+        let attendu_sep = t["expect"]
+            .as_array()
+            .is_some_and(|a| a.iter().filter_map(|x| x.as_str()).any(|p| r_sep.etapes.first().is_some_and(|r| r.complet.contains(p))));
+        let attendu_run = t["expect"].as_array().is_some_and(|a| a.iter().filter_map(|x| x.as_str()).any(|p| r_run.texte.contains(p)));
         let nb = sep.etapes.len();
         let gain = if c_sep > 0 { 100.0 * (1.0 - c_run as f64 / c_sep as f64) } else { 0.0 };
         lignes.push(format!(

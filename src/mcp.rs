@@ -887,7 +887,12 @@ mod tests {
         assert_eq!((n_run, n_compact, n_find), (n_complet + 1, 1, 2));
         assert!(c_compact / 4 < 400, "définition de cortex_run : {} jetons", c_compact / 4);
         assert!(c_compact * 5 < c_complet, "compact {c_compact} vs complet {c_complet}");
-        let noms: Vec<String> = tools_list_profil(Profil::Compact)["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect();
+        let noms: Vec<String> = tools_list_profil(Profil::Compact)["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["name"].as_str().unwrap().to_string())
+            .collect();
         assert_eq!(noms, vec!["cortex_run"]);
     }
 
