@@ -1,0 +1,507 @@
+== a find
+S:src/hono-base.ts#Hono class L98-545 — This module is the base module for the Hono object.
+S:src/client/types.ts#PickRoute type L365-369 — Type representing the '$all' method name
+S:src/hono.ts#Hono class L16-34 — The Hono class extends the functionality of the HonoBase class.
+S:src/preset/quick.ts#Hono class L13-24 — The preset that uses `LinearRouter`.
+S:src/preset/tiny.ts#Hono class L11-20 — The preset that uses `PatternRouter`.
+S:src/helper/adapter/index.ts#Runtime type L8
+S:src/router.ts#Router interface L29-52
+S:src/hono-base.ts#route method L211-235
+S:src/helper/route/index.ts#routePath fn L58-59
+S:src/jsx/jsx-runtime.ts#jsxAttr fn L16-49
+S:src/hono-base.ts#HonoOptions type L46-87
+S:src/jsx/dom/jsx-dev-runtime.ts#Fragment component L23
+S:src/jsx/jsx-dev-runtime.ts#jsxDEV fn L12-26
+S:src/hono-base.ts#router fn L119
+F:src/router/trie-router/index.ts file L0
+F:src/router/smart-router/index.ts file L0
+F:src/router/linear-router/index.ts file L0
+F:src/router/pattern-router/index.ts file L0
+F:src/router/reg-exp-router/index.ts file L0
+F:src/jsx/jsx-runtime.test.tsx file L0
+S:src/request.ts#HonoRequest class L34-448
+S:src/client/types.ts#PickResponseByStatusCode type L388-393
+F:src/jsx/dom/jsx-runtime.ts file L0
+S:src/client/types.ts#PickSchema type L371-375
+S:src/hono-base.ts#routes fn L125
+next : card S:src/hono-base.ts#Hono
+
+== b read
+S:src/hono-base.ts#Hono class L98-545
+98│class Hono<
+99│  E extends Env = Env,
+100│  S extends Schema = {},
+101│  BasePath extends string = '/',
+102│  CurrentPath extends string = BasePath,
+103│> {
+104│  get!: HandlerInterface<E, 'get', S, BasePath, CurrentPath>
+105│  post!: HandlerInterface<E, 'post', S, BasePath, CurrentPath>
+106│  put!: HandlerInterface<E, 'put', S, BasePath, CurrentPath>
+107│  delete!: HandlerInterface<E, 'delete', S, BasePath, CurrentPath>
+108│  options!: HandlerInterface<E, 'options', S, BasePath, CurrentPath>
+109│  patch!: HandlerInterface<E, 'patch', S, BasePath, CurrentPath>
+110│  query!: HandlerInterface<E, 'query', S, BasePath, CurrentPath>
+111│  all!: HandlerInterface<E, 'all', S, BasePath, CurrentPath>
+112│  on: OnHandlerInterface<E, S, BasePath>
+113│  use: MiddlewareHandlerInterface<E, S, BasePath>
+114│
+115│  /*
+116│    This class is like an abstract class and does not have a router.
+117│    To use it, inherit the class and implement router in the constructor.
+118│  */
+119│  router!: Router<[H, RouterRoute]>
+120│  readonly getPath: GetPath<E>
+121│  // Cannot use `#` because it requires visibility at JavaScript runtime.
+122│  private _basePath: string = '/'
+123│  #path: string = '/'
+124│
+125│  routes: RouterRoute[] = []
+126│
+127│  constructor(options: HonoOptions<E> = {}) {
+128│    // Implementation of app.get(...handlers[]) or app.get(path, ...handlers[])
+129│    const allMethods = [...METHODS, METHOD_NAME_ALL_LOWERCASE]
+130│    allMethods.forEach((method) => {
+131│      this[method] = (args1: string | H, ...args: H[]) => {
+132│        const methodName = method.toUpperCase()
+133│        if (typeof args1 === 'string') {
+134│          this.#path = args1
+135│        } else {
+136│          this.#addRoute(methodName, this.#path, args1)
+137│        }
+138│        args.forEach((handler) => {
+139│          this.#addRoute(methodName, this.#path, handler)
+140│        })
+141│        return this as any
+142│      }
+143│    })
+144│
+145│    // Implementation of app.on(method, path, ...handlers[])
+146│    this.on = (method: string | string[], path: string | string[], ...handlers: H[]) => {
+147│      for (const p of [path].flat()) {
+148│        this.#path = p
+149│        for (const m of [method].flat()) {
+150│          const methodName = m.toUpperCase()
+151│          for (const handler of handlers) {
+152│            this.#addRoute(methodName, this.#path, handler)
+153│          }
+154│        }
+155│      }
+156│      return this as any
+157│    }
+158│
+159│    // Implementation of app.use(...handlers[]) or app.use(path, ...handlers[])
+160│    this.use = (arg1: string | MiddlewareHandler<any>, ...handlers: MiddlewareHandler<any>[]) => {
+161│      if (typeof arg1 === 'string') {
+162│        this.#path = arg1
+163│      } else {
+164│        this.#path = '*'
+165│        handlers.unshift(arg1)
+166│      }
+167│      handlers.forEach((handler) => {
+168│        this.#addRoute(METHOD_NAME_ALL, this.#path, handler)
+169│      })
+170│      return this as any
+171│    }
+172│
+173│    const { strict, ...optionsWithoutStrict } = options
+174│    Object.assign(this, optionsWithoutStrict)
+175│    this.getPath = (strict ?? true) ? (options.getPath ?? getPath) : getPathNoStrict
+176│  }
+177│
+178│  #clone(): Hono<E, S, BasePath, CurrentPath> {
+179│    const clone = new Hono<E, S, BasePath, CurrentPath>({
+180│      router: this.router,
+181│      getPath: this.getPath,
+182│    })
+183│    clone.errorHandler = this.errorHandler
+184│    clone.#notFoundHandler = this.#notFoundHandler
+185│    clone.routes = this.routes
+186│    return clone
+187│  }
+188│
+189│  #notFoundHandler: NotFoundHandler = notFoundHandler
+190│  // Cannot use `#` because it requires visibility at JavaScript runtime.
+191│  private errorHandler: ErrorHandler = errorHandler
+192│
+193│  /**
+194│   * `.route()` allows grouping other Hono instance in routes.
+195│   *
+196│   * @see {@link https://hono.dev/docs/api/routing#grouping}
+197│   *
+198│   * @param {string} path - base Path
+199│   * @param {Hono} app - other Hono instance
+200│   * @returns {Hono} routed Hono instance
+201│   *
+202│   * @example
+203│   * ```ts
+204│   * const app = new Hono()
+205│   * const app2 = new Hono()
+206│   *
+207│   * app2.get("/user", (c) => c.text("user"))
+208│   * app.route("/api", app2) // GET /api/user
+209│   * ```
+210│   */
+211│  route<
+212│    SubPath extends string,
+213│    SubEnv extends Env,
+214│    SubSchema extends Schema,
+215│    SubBasePath extends string,
+216│    SubCurrentPath extends string,
+217│  >(
+218│    path: SubPath,
+219│    app: Hono<SubEnv, SubSchema, SubBasePath, SubCurrentPath>
+220│  ): Hono<E, MergeSchemaPath<SubSchema, MergePath<BasePath, SubPath>> | S, BasePath, CurrentPath> {
+221│    const subApp = this.basePath(path)
+222│    app.routes.map((r) => {
+223│      let handler
+224│      if (app.errorHandler === errorHandler) {
+225│        handler = r.handler
+226│      } else {
+227│        handler = async (c: Context, next: Next) =>
+228│          (await compose([], app.errorHandler)(c, () => r.handler(c, next))).res
+229│        ;(handler as any)[COMPOSED_HANDLER] = r.handler
+230│      }
+231│
+232│      subApp.#addRoute(r.method, r.path, handler, r.basePath)
+233│    })
+234│    return this
+235│  }
+236│
+237│  /**
+238│   * `.basePath()` allows base paths to be specified.
+239│   *
+240│   * @see {@link https://hono.dev/docs/api/routing#base-path}
+241│   *
+242│   * @param {string} path - base Path
+243│   * @returns {Hono} changed Hono instance
+244│   *
+245│   * @example
+246│   * ```ts
+247│   * const api = new Hono().basePath('/api')
+248│   * ```
+249│   */
+250│  basePath<SubPath extends string>(
+251│    path: SubPath
+252│  ): Hono<E, S, MergePath<BasePath, SubPath>, MergePath<BasePath, SubPath>> {
+253│    const subApp = this.#clone()
+254│    subApp._basePath = mergePath(this._basePath, path)
+255│    return subApp
+256│  }
+257│
+258│  /**
+259│   * `.onError()` handles an error and returns a customized Response.
+260│   *
+261│   * @see {@link https://hono.dev/docs/api/hono#error-handling}
+262│   *
+263│   * @param {ErrorHandler} handler - request Handler for error
+264│   * @returns {Hono} changed Hono instance
+265│   *
+266│   * @example
+267│   * ```ts
+268│   * app.onError((err, c) => {
+269│   *   console.error(`${err}`)
+270│   *   return c.text('Custom Error Message', 500)
+271│   * })
+272│   * ```
+273│   */
+274│  onError = (handler: ErrorHandler<E>): Hono<E, S, BasePath, CurrentPath> => {
+275│    this.errorHandler = handler
+276│    return this
+277│  }
+278│
+279│  /**
+280│   * `.notFound()` allows you to customize a Not Found Response.
+281│   *
+282│   * @see {@link https://hono.dev/docs/api/hono#not-found}
+283│   *
+284│   * @param {NotFoundHandler} handler - request handler for not-found
+285│   * @returns {Hono} changed Hono instance
+286│   *
+287│   * @example
+288│   * ```ts
+289│   * app.notFound((c) => {
+290│   *   return c.text('Custom 404 Message', 404)
+291│   * })
+292│   * ```
+293│   */
+294│  notFound = (handler: NotFoundHandler<E>): Hono<E, S, BasePath, CurrentPath> => {
+295│    this.#notFoundHandler = handler
+296│    return this
+297│  }
+298│
+299│  /**
+300│   * `.mount()` allows you to mount applications built with other frameworks into your Hono application.
+301│   *
+302│   * @see {@link https://hono.dev/docs/api/hono#mount}
+303│   *
+304│   * @param {string} path - base Path
+305│   * @param {Function} applicationHandler - other Request Handler
+306│   * @param {MountOptions} [options] - options of `.mount()`
+307│   * @returns {Hono} mounted Hono instance
+308│   *
+309│   * @example
+310│   * ```ts
+311│   * import { Router as IttyRouter } from 'itty-router'
+312│   * import { Hono } from 'hono'
+313│   * // Create itty-router application
+314│   * const ittyRouter = IttyRouter()
+315│   * // GET /itty-router/hello
+316│   * ittyRouter.get('/hello', () => new Response('Hello from itty-router'))
+317│   *
+318│   * const app = new Hono()
+319│   * app.mount('/itty-router', ittyRouter.handle)
+320│   * ```
+321│   *
+322│   * @example
+323│   * ```ts
+324│   * const app = new Hono()
+325│   * // Send the request to another application without modification.
+326│   * app.mount('/app', anotherApp, {
+327│   *   replaceRequest: (req) => req,
+328│   * })
+329│   * ```
+330│   */
+331│  mount(
+332│    path: string,
+333│    applicationHandler: (request: Request, ...args: any) => Response | Promise<Response>,
+334│    options?: MountOptions
+335│  ): Hono<E, S, BasePath, CurrentPath> {
+336│    // handle options
+337│    let replaceRequest: MountReplaceRequest | undefined
+338│    let optionHandler: MountOptionHandler | undefined
+339│    if (options) {
+340│      if (typeof options === 'function') {
+341│        optionHandler = options
+342│      } else {
+343│        optionHandler = options.optionHandler
+344│        if (options.replaceRequest === false) {
+345│          replaceRequest = (request) => request
+346│        } else {
+347│          replaceRequest = options.replaceRequest
+348│        }
+349│      }
+350│    }
+351│
+352│    // prepare handlers for request
+353│    const getOptions: (c: Context) => unknown[] = optionHandler
+354│      ? (c) => {
+355│          const options = optionHandler!(c)
+356│          return Array.isArray(options) ? options : [options]
+357│        }
+358│      : (c) => {
+359│          let executionContext: ExecutionContext | undefined = undefined
+360│          try {
+361│            executionContext = c.executionCtx
+362│          } catch {} // Do nothing
+363│          return [c.env, executionContext]
+364│        }
+365│    replaceRequest ||= (() => {
+366│      const mergedPath = mergePath(this._basePath, path)
+367│      const pathPrefixLength = mergedPath === '/' ? 0 : mergedPath.length
+368│      return (request) => {
+369│        const url = new URL(request.url)
+370│        url.pathname = this.getPath(request).slice(pathPrefixLength) || '/'
+371│        return new Request(url, request)
+372│      }
+373│    })()
+374│
+375│    const handler: MiddlewareHandler = async (c, next) => {
+376│      const res = await applicationHandler(replaceRequest(c.req.raw), ...getOptions(c))
+377│
+378│      if (res) {
+379│        return res
+380│      }
+381│
+382│      await next()
+383│    }
+384│    this.#addRoute(METHOD_NAME_ALL, mergePath(path, '*'), handler)
+385│    return this
+386│  }
+387│
+388│  #addRoute(method: string, path: string, handler: H, baseRoutePath?: string): void {
+389│    path = mergePath(this._basePath, path)
+390│    const r: RouterRoute = {
+391│      basePath:
+392│        baseRoutePath !== undefined ? mergePath(this._basePath, baseRoutePath) : this._basePath,
+393│      path,
+394│      method,
+395│      handler,
+396│    }
+397│    this.router.add(method, path, [handler, r])
+398│    this.routes.push(r)
+399│  }
+400│
+401│  #handleError(err: unknown, c: Context<E>): Response | Promise<Response> {
+402│    if (err instanceof Error) {
+403│      return this.errorHandler(err, c)
+404│    }
+405│    throw err
+406│  }
+407│
+408│  #dispatch(
+409│    request: Request,
+410│    executionCtx: ExecutionContext | FetchEventLike | undefined,
+411│    env: E['Bindings'],
+412│    method: string
+413│  ): Response | Promise<Response> {
+414│    // Handle HEAD method
+415│    if (method === 'HEAD') {
+416│      return (async () =>
+417│        new Response(null, await this.#dispatch(request, executionCtx, env, 'GET')))()
+418│    }
+419│
+420│    const path = this.getPath(request, { env })
+421│    const matchResult = this.router.match(method, path)
+422│
+423│    const c = new Context(request, {
+424│      path,
+425│      matchResult,
+426│      env,
+427│      executionCtx,
+428│      notFoundHandler: this.#notFoundHandler,
+429│    })
+430│
+431│    // Do not `compose` if it has only one handler
+432│    if (matchResult[0].length === 1) {
+433│      let res: ReturnType<H>
+434│      try {
+435│        res = matchResult[0][0][0][0](c, async () => {
+436│          c.res = await this.#notFoundHandler(c)
+437│        })
+438│      } catch (err) {
+439│        return this.#handleError(err, c)
+440│      }
+441│
+442│      return res instanceof Promise
+443│        ? res
+444│            .then(
+445│              (resolved: Response | undefined) =>
+446│                resolved || (c.finalized ? c.res : this.#notFoundHandler(c))
+447│            )
+448│            .catch((err: Error) => this.#handleError(err, c))
+449│        : (res ?? this.#notFoundHandler(c))
+450│    }
+451│
+452│    const composed = compose(matchResult[0], this.errorHandler, this.#notFoundHandler)
+453│
+454│    return (async () => {
+455│      try {
+456│        const context = await composed(c)
+457│        if (!context.finalized) {
+458│          throw new Error(
+459│            'Context is not finalized. Did you forget to return a Response object or `await next()`?'
+460│          )
+461│        }
+462│
+463│        return context.res
+464│      } catch (err) {
+465│        return this.#handleError(err, c)
+466│      }
+467│    })()
+468│  }
+469│
+470│  /**
+471│   * `.fetch()` will be entry point of your app.
+472│   *
+473│   * @see {@link https://hono.dev/docs/api/hono#fetch}
+474│   *
+475│   * @param {Request} request - request Object of request
+476│   * @param {Env} env - env Object
+477│   * @param {ExecutionContext} executionCtx - context of execution
+478│   * @returns {Response | Promise<Response>} response of request
+479│   *
+480│   */
+481│  fetch: (
+482│    request: Request,
+483│    env?: E['Bindings'] | {},
+484│    executionCtx?: ExecutionContext
+485│  ) => Response | Promise<Response> = (request, ...rest) => {
+486│    return this.#dispatch(request, rest[1], rest[0], request.method)
+487│  }
+488│
+489│  /**
+490│   * `.request()` is a useful method for testing.
+491│   * You can pass a URL or pathname to send a GET request.
+492│   * app will return a Response object.
+493│   * ```ts
+494│   * test('GET /hello is ok', async () => {
+495│   *   const res = await app.request('/hello')
+496│   *   expect(res.status).toBe(200)
+497│   * })
+498│   * ```
+499│   * @see https://hono.dev/docs/api/hono#request
+500│   */
+501│  request = (
+502│    input: Request | string | URL,
+503│    requestInit?: RequestInit,
+504│    Env?: E['Bindings'] | {},
+505│    executionCtx?: ExecutionContext
+506│  ): Response | Promise<Response> => {
+507│    if (input instanceof Request) {
+508│      return this.fetch(requestInit ? new Request(input, requestInit) : input, Env, executionCtx)
+509│    }
+510│    input = input.toString()
+511│    return this.fetch(
+512│      new Request(
+513│        /^https?:\/\//.test(input) ? input : `http://localhost${mergePath('/', input)}`,
+514│        requestInit
+515│      ),
+516│      Env,
+517│      executionCtx
+518│    )
+519│  }
+520│
+521│  /**
+522│   * `.fire()` automatically adds a global fetch event listener.
+523│   * This can be useful for environments that adhere to the Service Worker API, such as non-ES module Cloudflare Workers.
+524│   * @deprecated
+525│   * Use `fire` from `hono/service-worker` instead.
+526│   * ```ts
+527│   * import { Hono } from 'hono'
+528│   * import { fire } from 'hono/service-worker'
+529│   *
+530│   * const app = new Hono()
+531│   * // ...
+532│   * fire(app)
+533│   * ```
+534│   * @see https://hono.dev/docs/api/hono#fire
+535│   * @see https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API
+536│   * @see https://developers.cloudflare.com/workers/reference/migrate-to-module-workers/
+537│   */
+538│  fire = (): void => {
+539│    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+540│    // @ts-ignore
+541│    addEventListener('fetch', (event: FetchEventLike): void => {
+542│      event.respondWith(this.#dispatch(event.request, event, undefined, event.request.method))
+543│    })
+544│  }
+545│}
+next : impact S:src/hono-base.ts#Hono
+
+== c impact
+impact S:src/hono-base.ts#Hono class L98-545
+18 dependent(s) over 3 level(s), 12 file(s)
+tests to re-run 7: F:runtime-tests/deno/hono.test.ts, F:src/client/client.test.ts, F:src/client/types.test.ts, F:src/client/utils.test.ts, F:src/helper/factory/index.test.ts, F:src/hono.test.ts, F:src/types.test.ts
+depth 1 — 8 (3 files), L = call line
+  F:src/client/types.ts
+  F:src/helper/factory/index.ts
+  S:src/hono-base.ts#errorHandler~2
+  S:src/hono-base.ts#onError
+  S:src/hono-base.ts#notFound
+  S:src/hono-base.ts#fetch
+  S:src/hono-base.ts#request
+  S:src/hono-base.ts#fire
+depth 2 — 8 (8 files)
+  F:src/client/client.ts
+  F:src/client/utils.ts
+  F:src/helper/testing/index.ts
+  S:src/hono-base.ts#mount L371
+  F:src/client/client.test.ts
+  F:src/client/types.test.ts
+  F:src/helper/factory/index.test.ts
+  F:src/types.test.ts
+depth 3 — 2 (2 files)
+  F:src/helper/ssg/ssg.ts
+  F:src/client/utils.test.ts
+next : read F:src/client/types.ts
+

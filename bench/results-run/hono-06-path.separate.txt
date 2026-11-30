@@ -1,0 +1,41 @@
+== a find
+S:src/middleware/etag/index.ts#etag fn L80-134 — ETag Middleware for Hono.
+S:benchmarks/http-server/benchmark.ts#calculateChange fn L256-257 — Calculate changes
+S:src/middleware/cache/index.ts#cache fn L183-324 — Cache Middleware for Hono.
+S:src/middleware/etag/index.ts#ETagOptions type L9-13 — ETag Middleware for Hono.
+S:src/middleware/etag/index.ts#etagMatches fn L32-37 — ETag Middleware for Hono.
+S:src/request.ts#HonoRequest class L34-448
+S:src/jsx/dom/render.ts#invokeTag fn L276-293
+S:src/utils/headers.ts#ResponseHeader type L266-343
+S:src/jsx/base.ts#tag fn L203
+S:src/jsx/dom/intrinsic-element/components.ts#documentMetadataTag fn L58-256
+S:src/middleware/language/language.ts#cacheLanguage fn L226-238
+S:src/middleware/compress/index.ts#compress fn L72-136
+S:src/middleware/secure-headers/secure-headers.ts#secureHeaders fn L179-235
+S:src/jsx/dom/client.ts#hydrateRoot fn L76-84
+S:benchmarks/fetch/compare.sh#cleanup fn L20-23
+S:src/jsx/intrinsic-element/components.ts#documentMetadataTag fn L96-119
+S:src/hono-base.ts#Hono class L98-545
+S:src/jsx/utils.ts#isValidTagName fn L32-47
+S:src/middleware/etag/index.test.ts#createPatternedBody fn L4-10
+S:src/jsx/dom/server.ts#RenderToStringOptions interface L12-14
+S:src/context.ts#header fn L519
+S:src/jsx/dom/index.test.tsx#Form component L2414-2423
+S:src/middleware/jwk/jwk.ts#unauthorizedResponse fn L176-196
+S:src/hono.ts#Hono class L16-34
+S:benchmarks/jsx/src/react-jsx/page-hono.tsx#Form component L18-26
+next : card S:src/middleware/etag/index.ts#etag
+
+== b card
+S:src/middleware/etag/index.ts#etag fn L80-134
+sig: export const etag = (options?: ETagOptions): MiddlewareHandler
+role: ETag Middleware for Hono.
+calls 3 (+3 ambiguous): S:src/middleware/etag/index.ts#initializeGenerator, S:src/middleware/etag/digest.ts#generateDigest, S:src/middleware/etag/index.ts#etagMatches
+called by 0 (no resolved call; imports: see impact)
+tests: F:runtime-tests/bun/index.test.tsx, F:runtime-tests/fastly/index.test.ts, F:runtime-tests/lambda-edge/index.test.ts, F:runtime-tests/lambda/index.test.ts, F:runtime-tests/node/index.test.ts (+40)
+next : read S:src/middleware/etag/index.ts#etag
+
+== c path
+no call or import path between S:src/middleware/etag/index.ts#etag and S:benchmarks/http-server/benchmark.ts#calculateChange (<= 12 hops, both directions)
+next : impact S:benchmarks/http-server/benchmark.ts#calculateChange
+

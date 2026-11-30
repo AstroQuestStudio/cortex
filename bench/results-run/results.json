@@ -1,0 +1,375 @@
+{
+  "definitions": [
+    {
+      "chars": 16939,
+      "profile": "default profile (cortex mcp)",
+      "tokens_approx": 4235,
+      "tools": 23
+    },
+    {
+      "chars": 18095,
+      "profile": "default + cortex_run (--with-run)",
+      "tokens_approx": 4524,
+      "tools": 24
+    },
+    {
+      "chars": 1157,
+      "profile": "compact (--compact)",
+      "tokens_approx": 290,
+      "tools": 1
+    },
+    {
+      "chars": 2043,
+      "profile": "compact + find (--compact --with-find)",
+      "tokens_approx": 511,
+      "tools": 2
+    }
+  ],
+  "note": "tokens are chars/4 (approximation). Separate mode returns every full tool output; script mode applies the keep/return/budget of each task.",
+  "tasks": [
+    {
+      "expected_file_in_find_separate": true,
+      "expected_file_in_script_output": true,
+      "id": "hono-01-card_tests",
+      "key_ids": [
+        "S:src/utils/cookie.ts#SignedCookie",
+        "S:src/helper/cookie/index.ts#GetSignedCookie",
+        "S:src/utils/jwt/jws.ts#signing",
+        "F:src/client/client.test.ts",
+        "F:src/utils/cookie.test.ts"
+      ],
+      "key_ids_found_in_script": 5,
+      "project": "bench-hono",
+      "question": "where are signed cookies verified against their HMAC signature",
+      "saved_pct_chars_out": 61.622554660529346,
+      "script": {
+        "calls": 1,
+        "chars_in": 346,
+        "chars_out": 1334,
+        "ms": 19.467000000000002,
+        "tokens_out_approx": 334
+      },
+      "separate": {
+        "calls": 3,
+        "chars_in_approx": 133,
+        "chars_out": 3476,
+        "ms": 21.0728,
+        "tokens_out_approx": 869
+      },
+      "steps": 3,
+      "top1_id": "S:src/utils/cookie.ts#SignedCookie",
+      "top1_in_script": true
+    },
+    {
+      "expected_file_in_find_separate": false,
+      "expected_file_in_script_output": false,
+      "id": "hono-02-read_impact",
+      "key_ids": [
+        "S:src/hono-base.ts#Hono",
+        "S:src/client/types.ts#PickRoute",
+        "S:src/hono.ts#Hono",
+        "F:runtime-tests/deno/hono.test.ts",
+        "F:src/client/client.test.ts"
+      ],
+      "key_ids_found_in_script": 5,
+      "project": "bench-hono",
+      "question": "how does Hono automatically pick the fastest router implementation at runtime",
+      "saved_pct_chars_out": 87.7397831526272,
+      "script": {
+        "calls": 1,
+        "chars_in": 349,
+        "chars_out": 2205,
+        "ms": 12.4384,
+        "tokens_out_approx": 552
+      },
+      "separate": {
+        "calls": 3,
+        "chars_in_approx": 135,
+        "chars_out": 17985,
+        "ms": 14.228,
+        "tokens_out_approx": 4497
+      },
+      "steps": 3,
+      "top1_id": "S:src/hono-base.ts#Hono",
+      "top1_in_script": true
+    },
+    {
+      "expected_file_in_find_separate": true,
+      "expected_file_in_script_output": true,
+      "id": "hono-04-outline_card",
+      "key_ids": [
+        "S:src/utils/jwt/types.ts#JwtTokenExpired",
+        "S:src/middleware/jwt/jwt.ts#jwt",
+        "S:src/utils/jwt/jwa.ts#AlgorithmTypes",
+        "F:src/utils/jwt/types.ts",
+        "F:src/middleware/jwk/index.test.ts",
+        "F:src/utils/jwt/jws.ts",
+        "S:src/utils/jwt/jwt.ts#verify",
+        "F:src/client/types.test.ts"
+      ],
+      "key_ids_found_in_script": 8,
+      "project": "bench-hono",
+      "question": "where is a JWT checked for expiration and unsupported algorithms",
+      "saved_pct_chars_out": 56.539024900606826,
+      "script": {
+        "calls": 1,
+        "chars_in": 338,
+        "chars_out": 2077,
+        "ms": 13.9797,
+        "tokens_out_approx": 520
+      },
+      "separate": {
+        "calls": 3,
+        "chars_in_approx": 125,
+        "chars_out": 4779,
+        "ms": 13.546199999999999,
+        "tokens_out_approx": 1195
+      },
+      "steps": 3,
+      "top1_id": "S:src/utils/jwt/types.ts#JwtTokenExpired",
+      "top1_in_script": true
+    },
+    {
+      "expected_file_in_find_separate": true,
+      "expected_file_in_script_output": true,
+      "id": "hono-06-path",
+      "key_ids": [
+        "S:src/middleware/etag/index.ts#etag",
+        "S:benchmarks/http-server/benchmark.ts#calculateChange",
+        "S:src/middleware/cache/index.ts#cache",
+        "S:src/middleware/etag/index.ts#initializeGenerator",
+        "S:src/middleware/etag/digest.ts#generateDigest"
+      ],
+      "key_ids_found_in_script": 5,
+      "project": "bench-hono",
+      "question": "where does hono compute and compare the ETag header for caching responses",
+      "saved_pct_chars_out": 50.690087829360095,
+      "script": {
+        "calls": 1,
+        "chars_in": 360,
+        "chars_out": 1179,
+        "ms": 23.0446,
+        "tokens_out_approx": 295
+      },
+      "separate": {
+        "calls": 3,
+        "chars_in_approx": 148,
+        "chars_out": 2391,
+        "ms": 15.4445,
+        "tokens_out_approx": 598
+      },
+      "steps": 3,
+      "top1_id": "S:src/middleware/etag/index.ts#etag",
+      "top1_in_script": true
+    },
+    {
+      "expected_file_in_find_separate": true,
+      "expected_file_in_script_output": true,
+      "id": "flask-01-card_tests",
+      "key_ids": [
+        "S:src/flask/sessions.py#SecureCookieSessionInterface",
+        "S:src/flask/sessions.py#SecureCookieSession",
+        "S:src/flask/sessions.py#get_signing_serializer",
+        "S:src/flask/sessions.py#open_session~2"
+      ],
+      "key_ids_found_in_script": 4,
+      "project": "bench-flask",
+      "question": "where does Flask sign and encode the session cookie",
+      "saved_pct_chars_out": 54.02802101576183,
+      "script": {
+        "calls": 1,
+        "chars_in": 336,
+        "chars_out": 1050,
+        "ms": 18.6674,
+        "tokens_out_approx": 263
+      },
+      "separate": {
+        "calls": 3,
+        "chars_in_approx": 122,
+        "chars_out": 2284,
+        "ms": 21.3549,
+        "tokens_out_approx": 571
+      },
+      "steps": 3,
+      "top1_id": "S:src/flask/sessions.py#SecureCookieSessionInterface",
+      "top1_in_script": true
+    },
+    {
+      "expected_file_in_find_separate": true,
+      "expected_file_in_script_output": true,
+      "id": "flask-04-ask_tests",
+      "key_ids": [
+        "S:src/flask/app.py#handle_exception",
+        "F:tests/test_apps/cliapp/app.py",
+        "S:src/flask/app.py#Flask"
+      ],
+      "key_ids_found_in_script": 3,
+      "project": "bench-flask",
+      "question": "how does Flask decide which function handles an uncaught exception and turns it into a 500 response",
+      "saved_pct_chars_out": 0.08485362749257597,
+      "script": {
+        "calls": 1,
+        "chars_in": 311,
+        "chars_out": 2355,
+        "ms": 16.655199999999997,
+        "tokens_out_approx": 589
+      },
+      "separate": {
+        "calls": 2,
+        "chars_in_approx": 147,
+        "chars_out": 2357,
+        "ms": 23.1361,
+        "tokens_out_approx": 590
+      },
+      "steps": 2,
+      "top1_id": "S:src/flask/app.py#handle_exception",
+      "top1_in_script": true
+    },
+    {
+      "expected_file_in_find_separate": true,
+      "expected_file_in_script_output": true,
+      "id": "flask-06-pack_outline",
+      "key_ids": [
+        "F:src/flask/templating.py",
+        "F:src/flask/sansio/app.py",
+        "F:src/flask/sansio/scaffold.py",
+        "S:src/flask/templating.py#_default_template_ctx_processor",
+        "S:src/flask/templating.py#Environment"
+      ],
+      "key_ids_found_in_script": 5,
+      "project": "bench-flask",
+      "question": "what code renders a Jinja template and fires the template_rendered signal",
+      "saved_pct_chars_out": 48.20526455729859,
+      "script": {
+        "calls": 1,
+        "chars_in": 277,
+        "chars_out": 1948,
+        "ms": 186.8417,
+        "tokens_out_approx": 487
+      },
+      "separate": {
+        "calls": 2,
+        "chars_in_approx": 112,
+        "chars_out": 3761,
+        "ms": 130.0675,
+        "tokens_out_approx": 941
+      },
+      "steps": 2,
+      "top1_id": "F:src/flask/templating.py",
+      "top1_in_script": true
+    },
+    {
+      "expected_file_in_find_separate": true,
+      "expected_file_in_script_output": true,
+      "id": "ripgrep-01-card_tests",
+      "key_ids": [
+        "S:crates/ignore/src/gitignore.rs#parse_excludes_file",
+        "S:crates/ignore/src/dir.rs#exclude_lowest",
+        "S:crates/ignore/src/walk.rs#git_exclude",
+        "S:crates/ignore/src/gitignore.rs#build",
+        "S:crates/globset/src/lib.rs#builder"
+      ],
+      "key_ids_found_in_script": 5,
+      "project": "bench-ripgrep",
+      "question": "Where is a file path actually tested against parsed .gitignore patterns to decide if it should be excluded?",
+      "saved_pct_chars_out": 40.62772449869224,
+      "script": {
+        "calls": 1,
+        "chars_in": 394,
+        "chars_out": 2043,
+        "ms": 19.9783,
+        "tokens_out_approx": 511
+      },
+      "separate": {
+        "calls": 3,
+        "chars_in_approx": 178,
+        "chars_out": 3441,
+        "ms": 19.6743,
+        "tokens_out_approx": 861
+      },
+      "steps": 3,
+      "top1_id": "S:crates/ignore/src/gitignore.rs#parse_excludes_file",
+      "top1_in_script": true
+    },
+    {
+      "expected_file_in_find_separate": true,
+      "expected_file_in_script_output": true,
+      "id": "ripgrep-03-read_impact",
+      "key_ids": [
+        "S:crates/globset/src/lib.rs#matches_all",
+        "S:crates/ignore/src/gitignore.rs#Glob",
+        "S:crates/globset/src/glob.rs#Glob"
+      ],
+      "key_ids_found_in_script": 3,
+      "project": "bench-ripgrep",
+      "question": "Where does ripgrep turn a shell-style glob pattern like *.rs or src/** into something it can match against paths?",
+      "saved_pct_chars_out": 59.93282149712091,
+      "script": {
+        "calls": 1,
+        "chars_in": 388,
+        "chars_out": 835,
+        "ms": 14.1032,
+        "tokens_out_approx": 209
+      },
+      "separate": {
+        "calls": 3,
+        "chars_in_approx": 171,
+        "chars_out": 2084,
+        "ms": 17.0845,
+        "tokens_out_approx": 521
+      },
+      "steps": 3,
+      "top1_id": "S:crates/globset/src/lib.rs#matches_all",
+      "top1_in_script": true
+    },
+    {
+      "expected_file_in_find_separate": true,
+      "expected_file_in_script_output": true,
+      "id": "ripgrep-07-outline_card",
+      "key_ids": [
+        "S:crates/printer/src/json.rs#JSONBuilder",
+        "S:crates/core/flags/defs.rs#JSON",
+        "S:crates/printer/src/json.rs#JSONSink",
+        "F:crates/printer/src/json.rs",
+        "F:crates/matcher/src/lib.rs",
+        "F:crates/printer/src/counter.rs",
+        "S:crates/printer/src/json.rs#Config",
+        "S:crates/core/flags/hiargs.rs#printer_json"
+      ],
+      "key_ids_found_in_script": 8,
+      "project": "bench-ripgrep",
+      "question": "Where is the code that formats matches as JSON objects for the --json output option?",
+      "saved_pct_chars_out": 62.61510128913444,
+      "script": {
+        "calls": 1,
+        "chars_in": 361,
+        "chars_out": 2639,
+        "ms": 15.788400000000001,
+        "tokens_out_approx": 660
+      },
+      "separate": {
+        "calls": 3,
+        "chars_in_approx": 145,
+        "chars_out": 7059,
+        "ms": 16.0616,
+        "tokens_out_approx": 1765
+      },
+      "steps": 3,
+      "top1_id": "S:crates/printer/src/json.rs#JSONBuilder",
+      "top1_in_script": true
+    }
+  ],
+  "total": {
+    "key_ids_found": 51,
+    "key_ids_total": 51,
+    "saved_pct_chars_out": 64.3972831892295,
+    "script_calls": 10,
+    "script_chars_out": 17665,
+    "script_tokens_out_approx": 4417,
+    "separate_calls": 28,
+    "separate_chars_out": 49617,
+    "separate_tokens_out_approx": 12405,
+    "tasks": 10,
+    "top1_ok": 10
+  }
+}

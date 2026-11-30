@@ -1,0 +1,62 @@
+== a pack
+# pack — what code renders a Jinja template and fires the template_rendered signal (≤ 3000 tokens)
+## files (most likely first; t=text, c=changed together before, n=neighbour)
+- F:src/flask/templating.py t
+- F:src/flask/sansio/app.py t
+- F:src/flask/sansio/scaffold.py t
+- F:src/flask/app.py t
+- F:src/flask/helpers.py t
+- F:src/flask/sansio/blueprints.py t
+- F:src/flask/debughelpers.py t
+- F:src/flask/signals.py t
+- F:src/flask/sessions.py t
+- F:src/flask/config.py t
+- F:src/flask/blueprints.py t
+- F:src/flask/__init__.py t
+- F:src/flask/cli.py t
+- F:src/flask/ctx.py t
+- F:src/flask/__main__.py 
+- F:src/flask/globals.py 
+- F:src/flask/logging.py 
+- F:src/flask/testing.py 
+- F:src/flask/typing.py 
+- F:src/flask/views.py 
+- F:src/flask/wrappers.py 
+- F:pyproject.toml t
+- F:examples/celery/src/task_app/templates/index.html t
+## key symbols
+- S:src/flask/templating.py#render_template_string fn L154-163 — Render a template from the given source string with the given context.
+- S:src/flask/sansio/scaffold.py#jinja_loader fn L272-282 — The Jinja loader for this object's templates.
+- S:src/flask/app.py#create_jinja_environment fn L385-423 — Create the Jinja environment based on :attr:`jinja_options` and the various Jin…
+- S:src/flask/sansio/app.py#jinja_env fn L470-477 — The Jinja environment used to load templates.
+- S:src/flask/helpers.py#get_template_attribute fn L296-315 — Loads a macro (or variable) a template exports.
+- S:src/flask/templating.py#render_template fn L139-151
+- S:src/flask/templating.py#stream_template_string fn L208-220 — Render a template from the given source string with the given context as a stre…
+- S:src/flask/templating.py#_render fn L127-136
+- S:src/flask/templating.py#DispatchingJinjaLoader class L53-124 — A loader that looks for templates in the application and all the blueprint fold…
+- S:src/flask/sansio/app.py#select_jinja_autoescape fn L536-547 — Returns ``True`` if autoescaping should be active for the given template name.
+## tests (11): F:tests/test_apps/cliapp/app.py, F:tests/test_signals.py, F:tests/type_check/typing_route.py, F:tests/test_blueprints.py, F:tests/test_templating.py, F:tests/test_basic.py, F:tests/test_user_error_handler.py, F:tests/test_apps/blueprintapp/apps/frontend/__init__.py
+next : read S:src/flask/templating.py#render_template_string
+
+== b outline
+F:src/flask/templating.py python 221 lines
+symbols 17:
+  S:src/flask/templating.py#_default_template_ctx_processor fn L24-37 — Default template context processor.
+  S:src/flask/templating.py#Environment class L40-50 — Works like a regular Jinja environment but has some additional knowle…
+    S:src/flask/templating.py#__init__ fn L46-50
+  S:src/flask/templating.py#DispatchingJinjaLoader class L53-124 — A loader that looks for templates in the application and all the blue…
+    S:src/flask/templating.py#__init__~2 fn L58-59
+    S:src/flask/templating.py#get_source fn L61-66
+    S:src/flask/templating.py#_get_source_explained fn L68-90
+    S:src/flask/templating.py#_get_source_fast fn L92-100
+    S:src/flask/templating.py#_iter_loaders fn L102-110
+    S:src/flask/templating.py#list_templates fn L112-124
+  S:src/flask/templating.py#_render fn L127-136
+  S:src/flask/templating.py#render_template fn L139-151
+  S:src/flask/templating.py#render_template_string fn L154-163 — Render a template from the given source string with the given context.
+  S:src/flask/templating.py#_stream fn L166-186
+    S:src/flask/templating.py#generate fn L174-178
+  S:src/flask/templating.py#stream_template fn L189-205
+  S:src/flask/templating.py#stream_template_string fn L208-220 — Render a template from the given source string with the given context…
+next : card S:src/flask/templating.py#_default_template_ctx_processor
+

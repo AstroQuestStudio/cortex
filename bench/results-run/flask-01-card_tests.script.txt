@@ -1,0 +1,16 @@
+== a find
+S:src/flask/sessions.py#SecureCookieSessionInterface class L284-385 — The default session interface that stores sessions in signed cookies through the :mod:`it…
+S:src/flask/sessions.py#SecureCookieSession class L57-80 — Base class for sessions based on signed cookies.
+S:src/flask/sessions.py#get_signing_serializer fn L303-321
+next : card S:src/flask/sessions.py#SecureCookieSessionInterface
+… (22 lignes omises)
+== b card
+S:src/flask/sessions.py#SecureCookieSessionInterface class L284-385
+sig: class SecureCookieSessionInterface(SessionInterface)
+role: The default session interface that stores sessions in signed cookies through the :mod:`itsdangerous` module.
+called by 0 (no resolved call; imports: see impact)
+members 3: S:src/flask/sessions.py#get_signing_serializer, S:src/flask/sessions.py#open_session~2, S:src/flask/sessions.py#save_session~2
+next : read S:src/flask/sessions.py#SecureCookieSessionInterface
+== c impact
+tests to run: 0 for 1 changed file(s): src/flask/sessions.py
+next : impact <id> (callers) · peek <test log>

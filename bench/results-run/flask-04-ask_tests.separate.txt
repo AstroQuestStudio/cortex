@@ -1,0 +1,16 @@
+== a ask
+ask explain — 46 facts
+S:src/flask/app.py#handle_exception fn L811-862 — Handle an exception that did not have an error handler associated with it, or that was raised from…
+  sig: def handle_exception(self, e: Exception) -> Response
+  L812│"""Handle an exception that did not have an error handler
+  L816│Always sends the :data:`got_request_exception` signal.
+  tests: F:tests/test_apps/cliapp/app.py
+also: S:src/flask/app.py#Flask, S:src/flask/wrappers.py#Response, S:src/flask/helpers.py#make_response, S:src/flask/app.py#make_response, S:src/flask/app.py#process_response, F:src/flask/typing.py, S:src/flask/cli.py#FlaskGroup, S:src/flask/sansio/app.py#trap_http_exception, S:src/flask/sessions.py#_fail, S:src/flask/app.py#handle_http_exception, S:src/flask/app.py#handle_user_exception, S:src/flask/json/provider.py#response, S:tests/test_basic.py#handle_exception, S:src/flask/helpers.py#flash, S:src/flask/app.py#dispatch_request, S:src/flask/sansio/scaffold.py#register_error_handler, S:tests/test_user_error_handler.py#handle_500, S:src/flask/app.py#log_exception, S:src/flask/json/provider.py#response~2, S:src/flask/app.py#make_default_options_response, S:src/flask/app.py#raise_routing_exception, S:src/flask/testing.py#FlaskClient, S:src/flask/views.py#dispatch_request, S:src/flask/logging.py#has_level_handler, S:tests/test_user_error_handler.py#handle_500~2, S:tests/test_helpers.py#MyFlask, S:src/flask/app.py#full_dispatch_request, S:src/flask/ctx.py#copy_current_request_context, S:tests/test_blueprints.py#my_function_exception_handler, S:tests/test_reqctx.py#CustomFlask, S:src/flask/sansio/app.py#handle_url_build_error, S:src/flask/sansio/app.py#should_ignore_error, S:src/flask/sansio/blueprints.py#_merge_blueprint_funcs, S:src/flask/sansio/app.py#_find_error_handler, S:tests/test_basic.py#handler_raises_build_error, S:tests/test_basic.py#handle_my_exception, S:src/flask/sansio/scaffold.py#wrapper_func, S:tests/test_blueprints.py#MyFunctionException, S:tests/test_user_error_handler.py#handle_exception, S:src/flask/sansio/scaffold.py#_endpoint_from_view_func
+next : read S:src/flask/app.py#handle_exception
+
+== b impact
+tests to run: 1 for 1 changed file(s): src/flask/app.py
+  tests/test_apps/cliapp/app.py — same name
+run: npx vitest run tests/test_apps/cliapp/app.py
+next : impact <id> (callers) · peek <test log>
+

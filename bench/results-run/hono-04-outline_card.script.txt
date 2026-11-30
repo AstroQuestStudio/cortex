@@ -1,0 +1,33 @@
+== a find
+S:src/utils/jwt/types.ts#JwtTokenExpired class L41-46 — Type definitions for JWT utilities.
+S:src/middleware/jwt/jwt.ts#jwt fn L54-163 — JWT Auth Middleware for Hono.
+S:src/utils/jwt/jwa.ts#AlgorithmTypes enum L7-21 — JSON Web Algorithms (JWA) https://datatracker.ietf.org/doc/html/rfc7518
+next : card S:src/utils/jwt/types.ts#JwtTokenExpired
+… (22 lignes omises)
+== b outline
+F:src/utils/jwt/types.ts typescript 157 lines
+role: Type definitions for JWT utilities.
+imported by 4: F:src/middleware/jwk/index.test.ts, F:src/utils/jwt/jws.ts, F:src/utils/jwt/jwt.test.ts, F:src/utils/jwt/jwt.ts
+symbols 32 (17 exported):
+  S:src/utils/jwt/types.ts#JwtAlgorithmNotImplemented class L6-11 export
+    S:src/utils/jwt/types.ts#constructor method L7-10
+  S:src/utils/jwt/types.ts#JwtAlgorithmRequired class L13-18 export
+    S:src/utils/jwt/types.ts#constructor~2 method L14-17
+  S:src/utils/jwt/types.ts#JwtAlgorithmMismatch class L20-25 export
+    S:src/utils/jwt/types.ts#constructor~3 method L21-24
+  S:src/utils/jwt/types.ts#JwtTokenInvalid class L27-32 export
+    S:src/utils/jwt/types.ts#constructor~4 method L28-31
+  S:src/utils/jwt/types.ts#JwtTokenNotBefore class L34-39 export
+    S:src/utils/jwt/types.ts#constructor~5 method L35-38
+  S:src/utils/jwt/types.ts#JwtTokenExpired class L41-46 export
+… (22 lignes omises)
+== c card
+S:src/utils/jwt/types.ts#JwtTokenExpired class L41-46
+sig: export class JwtTokenExpired extends Error
+role (file): Type definitions for JWT utilities.
+called by 1 (1 files, L = call line): S:src/utils/jwt/jwt.ts#verify L138
+file imported by 4 file(s)
+tests: F:src/client/types.test.ts, F:src/middleware/jwk/index.test.ts, F:src/types.test.ts, F:src/utils/jwt/jwt.test.ts, F:src/utils/types.test.ts
+members 1: S:src/utils/jwt/types.ts#constructor~6
+other exports of the file 16: S:src/utils/jwt/types.ts#JwtAlgorithmNotImplemented, S:src/utils/jwt/types.ts#JwtAlgorithmRequired, S:src/utils/jwt/types.ts#JwtAlgorithmMismatch, S:src/utils/jwt/types.ts#JwtTokenInvalid, S:src/utils/jwt/types.ts#JwtTokenNotBefore (+11)
+… (1 lignes omises)

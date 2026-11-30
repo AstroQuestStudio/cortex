@@ -1,6 +1,6 @@
 ---
 name: cortex
-description: Understand a codebase with Cortex before grepping or reading files. Use it FIRST to locate code (find), get a symbol's signature, callers, callees and tests (card), read exact lines (read), see what a change breaks (impact), trace how A reaches B (path) and summarise uncommitted work (changed). ~10x fewer tokens than grep + read.
+description: Understand a codebase with Cortex before grepping or reading files. Use it FIRST to locate code (find), get a symbol's signature, callers, callees and tests (card), read exact lines (read), see what a change breaks (impact), trace how A reaches B (path) and summarise uncommitted work (changed); chain several of them in one call with cortex_run. ~10x fewer tokens than grep + read.
 ---
 
 # Cortex: code context for agents
@@ -64,11 +64,34 @@ Add `-p <Project>` (MCP: `project`) when several projects are indexed, and `-b <
 - Output labels are currently in French (`appelle` = calls, `appelé par` = called by,
   `profondeur` = depth, `coupée(s)` = cut by the budget).
 
+## Script mode: several tools in ONE call (`cortex_run`)
+
+When you would chain two or more calls (find, then card, then impact…), send ONE script instead:
+only what you keep comes back, and the ids are passed between steps for you. If the MCP server runs
+in the compact profile, `cortex_run` is the main tool (plus `cortex_find`): the same tools, same
+arguments, through one door. `{"tool":"help"}` lists them.
+
+```json
+[
+  {"id":"a","tool":"find","args":{"q":"where is the request body parsed"},"keep":{"ids":2}},
+  {"id":"b","tool":"card","args":{"id":"$a.ids[0]"},"keep":{"lines":12}},
+  {"id":"c","tool":"impact","args":{"id":"$a.ids[0]","tests":true},"keep":{"lines":8}},
+  {"return":["a","b","c"],"budget":600}
+]
+```
+
+Variables: `$a.ids[0]` (stable id), `$a.files[0]`, `$a.lines[n]`, `$a.text`. `keep`: `ids:N`,
+`lines:N`, `grep:"text"`, `max_tokens:N`. A failing step does not stop the script (its dependents
+are skipped, with a line saying why). Read-only unless the script says `"allow_write":true`
+(for `edit`). CLI: `cortex run -e '<json>'`, `cortex run script.json`, `cortex run -`.
+
 ## Setup (once)
 
 ```sh
-cortex index /path/to/project --name MyProject   # a few seconds for 10k files
+cortex setup      # in your project folder: index, register the MCP server, install this skill, check
 ```
+
+Or by hand: `cortex index /path/to/project --name MyProject` (a few seconds for 10k files).
 
 The index stays fresh by itself: every call checks modified files and re-indexes them
 incrementally (a few ms per file). If `cortex` is not found, install it (checksum-verified):

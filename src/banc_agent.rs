@@ -115,7 +115,7 @@ fn justifiee(etape: &str, vu: &str) -> Result<(), String> {
 }
 
 /// Identifiants (`S:`, `D:`, `F:`) d'une sortie Cortex, dans l'ordre, sans doublon.
-fn identifiants(sortie: &str) -> Vec<String> {
+pub(crate) fn identifiants(sortie: &str) -> Vec<String> {
     let mut v: Vec<String> = Vec::new();
     for tok in sortie.split(|c: char| c.is_whitespace() || c == ',' || c == '(' || c == ')') {
         let t = tok.trim_end_matches([':', '.', ';']);

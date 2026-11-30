@@ -1,0 +1,17 @@
+== a find
+S:src/middleware/etag/index.ts#etag fn L80-134 — ETag Middleware for Hono.
+S:benchmarks/http-server/benchmark.ts#calculateChange fn L256-257 — Calculate changes
+S:src/middleware/cache/index.ts#cache fn L183-324 — Cache Middleware for Hono.
+next : card S:src/middleware/etag/index.ts#etag
+… (22 lignes omises)
+== b card
+S:src/middleware/etag/index.ts#etag fn L80-134
+sig: export const etag = (options?: ETagOptions): MiddlewareHandler
+role: ETag Middleware for Hono.
+calls 3 (+3 ambiguous): S:src/middleware/etag/index.ts#initializeGenerator, S:src/middleware/etag/digest.ts#generateDigest, S:src/middleware/etag/index.ts#etagMatches
+called by 0 (no resolved call; imports: see impact)
+tests: F:runtime-tests/bun/index.test.tsx, F:runtime-tests/fastly/index.test.ts, F:runtime-tests/lambda-edge/index.test.ts, F:runtime-tests/lambda/index.test.ts, F:runtime-tests/node/index.test.ts (+40)
+next : read S:src/middleware/etag/index.ts#etag
+== c path
+no call or import path between S:src/middleware/etag/index.ts#etag and S:benchmarks/http-server/benchmark.ts#calculateChange (<= 12 hops, both directions)
+next : impact S:benchmarks/http-server/benchmark.ts#calculateChange

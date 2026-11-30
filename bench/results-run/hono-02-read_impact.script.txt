@@ -1,0 +1,50 @@
+== a find
+S:src/hono-base.ts#Hono class L98-545 — This module is the base module for the Hono object.
+S:src/client/types.ts#PickRoute type L365-369 — Type representing the '$all' method name
+S:src/hono.ts#Hono class L16-34 — The Hono class extends the functionality of the HonoBase class.
+next : card S:src/hono-base.ts#Hono
+… (22 lignes omises)
+== b read
+S:src/hono-base.ts#Hono class L98-545
+98│class Hono<
+99│  E extends Env = Env,
+100│  S extends Schema = {},
+101│  BasePath extends string = '/',
+102│  CurrentPath extends string = BasePath,
+103│> {
+104│  get!: HandlerInterface<E, 'get', S, BasePath, CurrentPath>
+105│  post!: HandlerInterface<E, 'post', S, BasePath, CurrentPath>
+106│  put!: HandlerInterface<E, 'put', S, BasePath, CurrentPath>
+107│  delete!: HandlerInterface<E, 'delete', S, BasePath, CurrentPath>
+108│  options!: HandlerInterface<E, 'options', S, BasePath, CurrentPath>
+109│  patch!: HandlerInterface<E, 'patch', S, BasePath, CurrentPath>
+110│  query!: HandlerInterface<E, 'query', S, BasePath, CurrentPath>
+111│  all!: HandlerInterface<E, 'all', S, BasePath, CurrentPath>
+112│  on: OnHandlerInterface<E, S, BasePath>
+113│  use: MiddlewareHandlerInterface<E, S, BasePath>
+114│
+115│  /*
+116│    This class is like an abstract class and does not have a router.
+117│    To use it, inherit the class and implement router in the constructor.
+118│  */
+119│  router!: Router<[H, RouterRoute]>
+120│  readonly getPath: GetPath<E>
+121│  // Cannot use `#` because it requires visibility at JavaScript runtime.
+122│  private _basePath: string = '/'
+123│  #path: string = '/'
+124│
+125│  routes: RouterRoute[] = []
+126│
+… (420 lignes omises)
+== c impact
+impact S:src/hono-base.ts#Hono class L98-545
+18 dependent(s) over 3 level(s), 12 file(s)
+tests to re-run 7: F:runtime-tests/deno/hono.test.ts, F:src/client/client.test.ts, F:src/client/types.test.ts, F:src/client/utils.test.ts, F:src/helper/factory/index.test.ts, F:src/hono.test.ts, F:src/types.test.ts
+depth 1 — 8 (3 files), L = call line
+  F:src/client/types.ts
+  F:src/helper/factory/index.ts
+  S:src/hono-base.ts#errorHandler~2
+  S:src/hono-base.ts#onError
+  S:src/hono-base.ts#notFound
+  S:src/hono-base.ts#fetch
+… (15 lignes omises)

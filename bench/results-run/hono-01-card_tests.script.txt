@@ -1,0 +1,25 @@
+== a find
+S:src/utils/cookie.ts#SignedCookie type L9 — Cookie utility.
+S:src/helper/cookie/index.ts#GetSignedCookie interface L16-25 — Cookie Helper for Hono.
+S:src/utils/jwt/jws.ts#signing fn L29-37 — JSON Web Signature (JWS) https://datatracker.ietf.org/doc/html/rfc7515
+next : card S:src/utils/cookie.ts#SignedCookie
+… (22 lignes omises)
+== b card
+S:src/utils/cookie.ts#SignedCookie type L9
+sig: export type SignedCookie = Record<string, string | false>
+role (file): Cookie utility.
+called by 0 (no resolved call; imports: see impact)
+file imported by 6 file(s)
+tests: F:src/client/client.test.ts, F:src/utils/cookie.test.ts
+other exports of the file 8: S:src/utils/cookie.ts#Cookie, S:src/utils/cookie.ts#CookieOptions, S:src/utils/cookie.ts#CookiePrefixOptions, S:src/utils/cookie.ts#CookieConstraint, S:src/utils/cookie.ts#parse (+3)
+next : read S:src/utils/cookie.ts#SignedCookie
+== c impact
+tests to run: 15 for 1 changed file(s): src/utils/cookie.ts
+  src/utils/cookie.test.ts — same name, direct import
+  src/client/client.test.ts — direct import, via 1 file
+  src/context.test.ts — via 1 file
+  src/adapter/cloudflare-pages/handler.test.ts — via 1 file
+  src/client/utils.test.ts — via 1 file
+  src/adapter/aws-lambda/handler.test.ts — via 1 file
+  src/adapter/lambda-edge/handler.test.ts — via 1 file
+… (10 lignes omises)

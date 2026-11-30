@@ -1,0 +1,58 @@
+== a find
+S:src/utils/cookie.ts#SignedCookie type L9 — Cookie utility.
+S:src/helper/cookie/index.ts#GetSignedCookie interface L16-25 — Cookie Helper for Hono.
+S:src/utils/jwt/jws.ts#signing fn L29-37 — JSON Web Signature (JWS) https://datatracker.ietf.org/doc/html/rfc7515
+S:src/utils/jwt/jwt.ts#sign fn L56-76 — JSON Web Token (JWT) https://datatracker.ietf.org/doc/html/rfc7519
+S:src/helper/cookie/index.ts#getSignedCookie fn L50-76 — Cookie Helper for Hono.
+S:src/helper/cookie/index.ts#setSignedCookie fn L130-139
+S:src/helper/cookie/index.ts#generateSignedCookie fn L104-128
+S:src/utils/cookie.ts#parseSigned fn L146-171
+S:src/utils/cookie.ts#serializeSigned fn L270-280
+S:src/middleware/jwt/jwt.ts#jwt fn L54-163
+S:src/utils/cookie.ts#verifySignature fn L51-66
+S:src/utils/cookie.ts#Cookie type L8
+S:src/middleware/jwk/jwk.ts#jwk fn L49-174
+S:src/utils/cookie.ts#makeSignature fn L44-49
+S:src/utils/jwt/jwa.ts#SignatureAlgorithm type L23
+S:src/helper/cookie/index.ts#GetCookie interface L10-14
+S:src/middleware/jwk/index.test.ts#jwtSignWithoutHeader fn L304-314
+S:src/utils/jwt/jws.ts#SignatureKey type L27
+S:src/utils/cookie.ts#CookieOptions type L17-28
+S:src/utils/cookie.ts#CookieConstraint type L31-35
+S:src/utils/jwt/types.ts#JwtTokenSignatureMismatched class L92-97
+S:src/helper/cookie/index.ts#getCookie fn L27-48
+S:src/helper/cookie/index.ts#setCookie fn L99-102
+S:src/helper/cookie/index.ts#deleteCookie fn L141-145
+S:src/helper/cookie/index.ts#generateCookie fn L78-97
+next : card S:src/utils/cookie.ts#SignedCookie
+
+== b card
+S:src/utils/cookie.ts#SignedCookie type L9
+sig: export type SignedCookie = Record<string, string | false>
+role (file): Cookie utility.
+called by 0 (no resolved call; imports: see impact)
+file imported by 6 file(s)
+tests: F:src/client/client.test.ts, F:src/utils/cookie.test.ts
+other exports of the file 8: S:src/utils/cookie.ts#Cookie, S:src/utils/cookie.ts#CookieOptions, S:src/utils/cookie.ts#CookiePrefixOptions, S:src/utils/cookie.ts#CookieConstraint, S:src/utils/cookie.ts#parse (+3)
+next : read S:src/utils/cookie.ts#SignedCookie
+
+== c impact
+tests to run: 15 for 1 changed file(s): src/utils/cookie.ts
+  src/utils/cookie.test.ts — same name, direct import
+  src/client/client.test.ts — direct import, via 1 file
+  src/context.test.ts — via 1 file
+  src/adapter/cloudflare-pages/handler.test.ts — via 1 file
+  src/client/utils.test.ts — via 1 file
+  src/adapter/aws-lambda/handler.test.ts — via 1 file
+  src/adapter/lambda-edge/handler.test.ts — via 1 file
+  runtime-tests/lambda/index.test.ts — via 1 file
+  src/middleware/jwk/index.test.ts — via 1 file
+  src/middleware/language/index.test.ts — via 2 files
+  runtime-tests/deno/middleware.test.tsx — via 2 files
+  runtime-tests/fastly/index.test.ts — via 2 files
+  runtime-tests/node/index.test.ts — via 2 files
+  src/validator/validator.test.ts — via 2 files
+  runtime-tests/bun/index.test.tsx — via 2 files
+run: npx vitest run src/utils/cookie.test.ts src/client/client.test.ts src/context.test.ts src/adapter/cloudflare-pages/handler.test.ts src/client/utils.test.ts src/adapter/aws-lambda/handler.test.ts src/adapter/lambda-edge/handler.test.ts runtime-tests/lambda/index.test.ts src/middleware/jwk/index.test.ts src/middleware/language/index.test.ts runtime-tests/deno/middleware.test.tsx runtime-tests/fastly/index.test.ts runtime-tests/node/index.test.ts src/validator/validator.test.ts runtime-tests/bun/index.test.tsx
+next : impact <id> (callers) · peek <test log>
+

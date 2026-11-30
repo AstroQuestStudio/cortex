@@ -2,9 +2,48 @@
 
 All notable changes to Cortex are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[semantic versioning](https://semver.org/) (pre-1.0: minor versions may break compatibility).
+[semantic versioning](https://semver.org/) (from 1.0, breaking changes only in major versions).
 
 ## [Unreleased]
+
+## [1.0.0] — 2026-11-30
+
+### Added
+- **Script mode: `cortex run` / MCP `cortex_run`** (`docs/RUN.md`, `src/script.rs`). One call instead
+  of several: a small declarative JSON script (steps `{id, tool, args, keep}`, variables
+  `$a.ids[0]` / `.files[n]` / `.lines[n]` / `.text`, `keep` = `ids`/`lines`/`grep`/`max_tokens`,
+  `return` + `budget`) chains any Cortex tool in the same process and returns only what you keep.
+  A failing step does not stop the script (dependents are skipped with a reason); read-only unless
+  `allow_write`; 20 steps and 10 s at most; `{"tool":"help"}` lists the tools. No code is executed.
+- **`cortex mcp --compact [--with-find]` / `--with-run`**: a compact MCP profile that exposes only
+  `cortex_run` (and `cortex_find`), for a small agent context. The default profile is unchanged.
+- **`cortex setup`** (`docs/QUICKSTART.md`): indexes the current project, registers the MCP server in
+  Claude Code (compact profile; `--full` for all tools), installs the `cortex` skill, starts the real
+  server to check that it answers, and prints what to try plus the settings of Cursor, Codex CLI,
+  Gemini CLI and VS Code.
+- **`cortex app`: Cortex for humans** (`docs/APP.md`, `src/app.rs`, `viewer/app.html`). A window without a
+  browser bar (Edge or Chrome in `--app` mode, else the default browser) to search the indexed
+  projects as you type (symbols, text, files) with the real engine time of each search, read the card,
+  the code and the impact of a result, run a `cortex_run` script with its token count, and follow the
+  calls your agent makes live (a local, capped journal `~/.cortex/activity.jsonl`; off with
+  `CORTEX_NO_ACTIVITY=1`). Part of the main binary, standard library only: a local server on
+  `127.0.0.1` and a random port, a token per launch, `Host` and `Origin` checks, no CORS, read-only
+  (every endpoint is a `GET`; the one `POST` runs scripts with writing disabled), strict CSP, no
+  external resource (works offline). `cortex app --install` / `--uninstall` and `cortex setup
+  --shortcut` manage a "Cortex" shortcut in the Start menu and on the Desktop (Windows only for now).
+- **The Brain, home screen of `cortex app`** (`docs/APP.md`, `src/brain.rs`, `viewer/brain.js`): the
+  graph of the indexed project (symbols grouped folder > file > symbols, edges = the calls Cortex
+  resolved), laid out in Rust on all cores (hierarchical force packing), cached next to the index and
+  sent as a compact binary blob (`GET /api/brain`), drawn by hand-written **WebGL2** (one draw call per
+  layer, no framework, no CDN) with levels of detail, hover to light the neighbours, click for the
+  card, **Ctrl K** palette, and **live**: the symbols touched by the calls of your agent (MCP or CLI)
+  light up in real time (the activity journal now also records the first 24 ids a call returned).
+  Export a high-resolution PNG or a **standalone HTML page** (data embedded, works offline), or go
+  full-screen with a slow rotation for screen recording. The real numbers (symbols, calls, layout time,
+  cache) are always on screen.
+- **`cortex bench-run`** (`bench/run/`, results in `bench/results-run/`): the same multi-step tasks as
+  separate tool calls vs one `cortex_run` on hono, flask and ripgrep, plus the weight of the tool
+  definitions per profile.
 
 ## [0.8.0] — 2026-11-20
 
@@ -389,7 +428,9 @@ First public release of **Cortex by AstroQuest**.
   `<P>_SSH_PORT`, `<P>_LOGIN`, `<P>_SSH_KEY_PATH`, `<P>_LABEL`) and never copies other keys.
 - `CORTEX_HOME` overrides the data directory (`~/.cortex`).
 
-[Unreleased]: https://github.com/AstroQuestStudio/cortex/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/AstroQuestStudio/cortex/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/AstroQuestStudio/cortex/releases/tag/v1.0.0
+[0.8.0]: https://github.com/AstroQuestStudio/cortex/releases/tag/v0.8.0
 [0.7.0]: https://github.com/AstroQuestStudio/cortex/releases/tag/v0.7.0
 [0.6.0]: https://github.com/AstroQuestStudio/cortex/releases/tag/v0.6.0
 [0.5.3]: https://github.com/AstroQuestStudio/cortex/releases/tag/v0.5.3

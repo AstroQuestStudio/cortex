@@ -4,12 +4,12 @@
 
 **The code-context engine for AI agents.**<br>
 Find, card, read, impact: an agent understands a codebase in a few calls and ~10× fewer tokens
-than grep + read. Local, instant, open source.
+than grep + read. Local, instant, source-available.
 
 [![CI](https://github.com/AstroQuestStudio/cortex/actions/workflows/ci.yml/badge.svg)](https://github.com/AstroQuestStudio/cortex/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/AstroQuestStudio/cortex?sort=semver)](https://github.com/AstroQuestStudio/cortex/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/AstroQuestStudio/cortex/total?label=downloads)](https://github.com/AstroQuestStudio/cortex/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: PolyForm Shield](https://img.shields.io/badge/license-PolyForm%20Shield%201.0.0-blue.svg)](LICENSE)
 [![MCP server](https://img.shields.io/badge/MCP-server-8A2BE2)](#connect-your-agent)
 
 **by [AstroQuest](https://astroquest.fr)** · [astroquest.fr/cortex](https://astroquest.fr/cortex) · [Français](README.fr.md) · [Spec](docs/SPEC.md) · [Benchmarks](docs/BENCHMARKS.md) · [Architecture](docs/ARCHITECTURE.md)
@@ -74,13 +74,18 @@ published yet.
 
 </details>
 
-Then index a project and ask it something:
+Then, in your project folder, **one command** does the rest (indexes the project, registers the MCP
+server in Claude Code, installs the skill, checks that it answers and tells you what to try):
 
 ```sh
 cd your-project
-cortex index . --name MyProject     # a few seconds; the index then refreshes itself
+cortex setup
 cortex find "where are sessions signed"
 ```
+
+New here? [docs/QUICKSTART.md](docs/QUICKSTART.md) goes from zero to "my agent uses Cortex" in two
+minutes (Claude Code, Cursor, Codex CLI, Gemini CLI, VS Code), with the Cortex + Spectra loop.
+By hand: `cortex index . --name MyProject` (a few seconds; the index then refreshes itself).
 
 ## Measured, not claimed
 
@@ -221,7 +226,10 @@ the format is specified in [docs/SPEC.md](docs/SPEC.md).
 
 ## Connect your agent
 
-Cortex is an [MCP](https://modelcontextprotocol.io) server over stdio: `cortex mcp`.
+Cortex is an [MCP](https://modelcontextprotocol.io) server over stdio: `cortex mcp`. `cortex setup`
+registers it for you in Claude Code; the snippets below are for the other agents (or by hand).
+For a small agent context, use the **compact profile**, `cortex mcp --compact --with-find`: two
+tools (`cortex_run` and `cortex_find`) instead of 23 (see [docs/RUN.md](docs/RUN.md)).
 
 **Claude Code** — plugin (MCP server + `/cortex` skill):
 ```
@@ -274,6 +282,9 @@ instruction block you can paste into `AGENTS.md`, `CLAUDE.md` or your rules file
 | `trace` / `cortex_trace` | Where did this error come from? A stack (browser console text, Node/vitest/Rust panic, or Spectra's console JSON) goes in; the exact source symbols come out, with source maps resolved (Vite dev server, `.map` files, `--maps dist/` offline), the code around the line, callers and tests. See `docs/TRACE.md` | reading the minified or transformed file, guessing lines |
 | `pack` / `cortex_pack` | What do I need for this task? A task description goes in; the likely files (task text + files that changed together in git history), key symbols with callers, tests, docs, recent changes and Spectra journeys come out, under a token budget (`-b`, default 3000), as reusable ids. See `docs/PACK.md` | find + overview + a dozen reads |
 | `impact --tests` / `cortex_impact` (`tests: true`) | Which tests do I run for these changes? Ranked test files for the uncommitted files (or `--depuis <ref>`, `--commit`, ids), the command to run them (`npm run test:resume -- …`, `cargo test …`), and with `--parcours` the Spectra recipes whose screens depend on the change. See `docs/TESTS.md` | running everything, or guessing |
+| `run` / `cortex_run` | Script mode, several tools in ONE call: a small JSON script chains any tool above (`find`, then `card` of `$a.ids[0]`, then `impact --tests`…), keeps only the lines you ask for and returns them under a token budget. A failing step does not stop the script; read-only unless `allow_write`. The whole tool surface behind one ~300-token definition (`cortex mcp --compact`). See `docs/RUN.md` | N round trips and every full output in the context |
+| `app` | **Cortex for humans**: a window (no browser bar) that opens on the **Brain**, the visible graph of your code (every symbol, every call Cortex resolved, hand-written WebGL2, laid out in Rust), where the nodes your agent touches **light up in real time**; Ctrl K searches over it with the real engine time; export a PNG or a standalone HTML page. Also the card, code and impact of a symbol, a script runner and the activity feed. Read-only, local (`127.0.0.1`, random port, per-launch token), works offline; `cortex app --install` adds a Start menu and Desktop shortcut (Windows). See `docs/APP.md` | opening files one by one |
+| `setup` | First-time setup in one command: index, register the MCP server in Claude Code, install the skill, check that it answers. See `docs/QUICKSTART.md` | five manual steps |
 | `registre` / `cortex_registre` | Several agents, one mission (`CORTEX_MISSION`): `card`/`read` with `--partage` answer "already read by agent X: summary" for what a peer read (file unchanged). See `docs/REGISTRE.md` | every agent re-reading the same symbols |
 | `files` / `cortex_files` | A file by name fragment or glob | find, Glob |
 | `docs` / `cortex_docs` | Offline docs of a library you scraped (`cortex docs add <url>`) | web search |
@@ -389,5 +400,5 @@ Open a **"Cortex missed"** issue — misses become benchmark questions.
 
 ## License
 
-[MIT](LICENSE) © 2026 [AstroQuest](https://astroquest.fr). Cortex is built and maintained by
+[PolyForm Shield 1.0.0](LICENSE) (source-available: free to use, read and modify, except to build a competing product) © 2026 [AstroQuest](https://astroquest.fr). Cortex is built and maintained by
 AstroQuest, which uses it every day on its own 8,000-file monorepo.

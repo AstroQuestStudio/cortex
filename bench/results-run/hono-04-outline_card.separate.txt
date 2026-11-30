@@ -1,0 +1,78 @@
+== a find
+S:src/utils/jwt/types.ts#JwtTokenExpired class L41-46 — Type definitions for JWT utilities.
+S:src/middleware/jwt/jwt.ts#jwt fn L54-163 — JWT Auth Middleware for Hono.
+S:src/utils/jwt/jwa.ts#AlgorithmTypes enum L7-21 — JSON Web Algorithms (JWA) https://datatracker.ietf.org/doc/html/rfc7518
+S:src/utils/jwt/jwt.ts#encodeJwtPart fn L31-32 — JSON Web Token (JWT) https://datatracker.ietf.org/doc/html/rfc7519
+S:src/utils/jwt/types.ts#JwtAlgorithmRequired class L13-18 — Type definitions for JWT utilities.
+S:src/utils/jwt/types.ts#JwtAlgorithmMismatch class L20-25
+S:src/router.ts#UnsupportedPathError class L103
+S:src/utils/jwt/types.ts#JwtAlgorithmNotAllowed class L85-90
+S:src/utils/jwt/types.ts#JwtAlgorithmNotImplemented class L6-11
+S:src/utils/jwt/jws.ts#KeyAlgorithm type L14-19
+S:src/utils/jwt/types.ts#JwtSymmetricAlgorithmNotAllowed class L78-83
+S:src/utils/jwt/types.ts#JWTPayload type L131-154
+S:src/middleware/jwk/jwk.ts#jwk fn L49-174
+F:src/utils/jwt/index.ts file L0
+S:src/middleware/jwt/index.ts#ContextVariableMap interface L8
+S:src/utils/crypto.ts#Algorithm type L8-11
+S:src/utils/jwt/types.ts#JwtTokenIssuer class L57-62
+S:src/utils/jwt/types.ts#JwtTokenInvalid class L27-32
+S:src/utils/jwt/types.ts#JwtHeaderInvalid class L64-69
+S:src/utils/jwt/types.ts#JwtTokenAudience class L106-115
+S:src/utils/jwt/types.ts#JwtTokenIssuedAt class L48-55
+S:src/utils/jwt/types.ts#JwtTokenNotBefore class L34-39
+S:src/utils/jwt/types.ts#JwtHeaderRequiresKid class L71-76
+S:src/utils/jwt/types.ts#JwtPayloadRequiresAud class L99-104
+S:src/utils/jwt/types.ts#JwtTokenSignatureMismatched class L92-97
+next : card S:src/utils/jwt/types.ts#JwtTokenExpired
+
+== b outline
+F:src/utils/jwt/types.ts typescript 157 lines
+role: Type definitions for JWT utilities.
+imported by 4: F:src/middleware/jwk/index.test.ts, F:src/utils/jwt/jws.ts, F:src/utils/jwt/jwt.test.ts, F:src/utils/jwt/jwt.ts
+symbols 32 (17 exported):
+  S:src/utils/jwt/types.ts#JwtAlgorithmNotImplemented class L6-11 export
+    S:src/utils/jwt/types.ts#constructor method L7-10
+  S:src/utils/jwt/types.ts#JwtAlgorithmRequired class L13-18 export
+    S:src/utils/jwt/types.ts#constructor~2 method L14-17
+  S:src/utils/jwt/types.ts#JwtAlgorithmMismatch class L20-25 export
+    S:src/utils/jwt/types.ts#constructor~3 method L21-24
+  S:src/utils/jwt/types.ts#JwtTokenInvalid class L27-32 export
+    S:src/utils/jwt/types.ts#constructor~4 method L28-31
+  S:src/utils/jwt/types.ts#JwtTokenNotBefore class L34-39 export
+    S:src/utils/jwt/types.ts#constructor~5 method L35-38
+  S:src/utils/jwt/types.ts#JwtTokenExpired class L41-46 export
+    S:src/utils/jwt/types.ts#constructor~6 method L42-45
+  S:src/utils/jwt/types.ts#JwtTokenIssuedAt class L48-55 export
+    S:src/utils/jwt/types.ts#constructor~7 method L49-54
+  S:src/utils/jwt/types.ts#JwtTokenIssuer class L57-62 export
+    S:src/utils/jwt/types.ts#constructor~8 method L58-61
+  S:src/utils/jwt/types.ts#JwtHeaderInvalid class L64-69 export
+    S:src/utils/jwt/types.ts#constructor~9 method L65-68
+  S:src/utils/jwt/types.ts#JwtHeaderRequiresKid class L71-76 export
+    S:src/utils/jwt/types.ts#constructor~10 method L72-75
+  S:src/utils/jwt/types.ts#JwtSymmetricAlgorithmNotAllowed class L78-83 export
+    S:src/utils/jwt/types.ts#constructor~11 method L79-82
+  S:src/utils/jwt/types.ts#JwtAlgorithmNotAllowed class L85-90 export
+    S:src/utils/jwt/types.ts#constructor~12 method L86-89
+  S:src/utils/jwt/types.ts#JwtTokenSignatureMismatched class L92-97 export
+    S:src/utils/jwt/types.ts#constructor~13 method L93-96
+  S:src/utils/jwt/types.ts#JwtPayloadRequiresAud class L99-104 export
+    S:src/utils/jwt/types.ts#constructor~14 method L100-103
+  S:src/utils/jwt/types.ts#JwtTokenAudience class L106-115 export
+    S:src/utils/jwt/types.ts#constructor~15 method L107-114
+  S:src/utils/jwt/types.ts#CryptoKeyUsage enum L117-126 export
+  S:src/utils/jwt/types.ts#JWTPayload type L131-154 export — JWT Payload
+next : card S:src/utils/jwt/types.ts#JwtAlgorithmNotImplemented
+
+== c card
+S:src/utils/jwt/types.ts#JwtTokenExpired class L41-46
+sig: export class JwtTokenExpired extends Error
+role (file): Type definitions for JWT utilities.
+called by 1 (1 files, L = call line): S:src/utils/jwt/jwt.ts#verify L138
+file imported by 4 file(s)
+tests: F:src/client/types.test.ts, F:src/middleware/jwk/index.test.ts, F:src/types.test.ts, F:src/utils/jwt/jwt.test.ts, F:src/utils/types.test.ts
+members 1: S:src/utils/jwt/types.ts#constructor~6
+other exports of the file 16: S:src/utils/jwt/types.ts#JwtAlgorithmNotImplemented, S:src/utils/jwt/types.ts#JwtAlgorithmRequired, S:src/utils/jwt/types.ts#JwtAlgorithmMismatch, S:src/utils/jwt/types.ts#JwtTokenInvalid, S:src/utils/jwt/types.ts#JwtTokenNotBefore (+11)
+next : read S:src/utils/jwt/types.ts#JwtTokenExpired
+

@@ -1,0 +1,16 @@
+== a find
+S:crates/globset/src/lib.rs#matches_all fn L379-381 — Returns true if all globs in this set match the path given.
+S:crates/ignore/src/gitignore.rs#Glob struct L32-43 — Glob represents a single glob in a gitignore file.
+S:crates/globset/src/glob.rs#Glob struct L76-81 — Glob represents a successfully parsed shell glob pattern.
+next : card S:crates/globset/src/lib.rs#matches_all
+… (22 lignes omises)
+== b read
+S:crates/globset/src/lib.rs#matches_all fn L379-381
+379│    pub fn matches_all<P: AsRef<Path>>(&self, path: P) -> bool {
+380│        self.matches_all_candidate(&Candidate::new(path.as_ref()))
+381│    }
+next : card S:crates/globset/src/lib.rs#matches_all
+== c impact
+impact S:crates/globset/src/lib.rs#matches_all fn L379-381
+no resolved caller or importer (dynamic call, string, re-export?)
+next : grep matches_all

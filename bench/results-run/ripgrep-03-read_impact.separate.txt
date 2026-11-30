@@ -1,0 +1,40 @@
+== a find
+S:crates/globset/src/lib.rs#matches_all fn L379-381 — Returns true if all globs in this set match the path given.
+S:crates/ignore/src/gitignore.rs#Glob struct L32-43 — Glob represents a single glob in a gitignore file.
+S:crates/globset/src/glob.rs#Glob struct L76-81 — Glob represents a successfully parsed shell glob pattern.
+S:crates/core/flags/mod.rs#CompletionType enum L237-248 — The kind of argument a flag accepts, to be used for shell completions.
+S:crates/printer/src/color.rs#Style enum L199-208 — The set of available styles for use in the terminal.
+S:crates/ignore/src/dir.rs#path fn L171-173
+S:crates/ignore/src/lib.rs#with_path fn L261-266
+S:crates/ignore/src/types.rs#Glob struct L111
+S:crates/ignore/src/overrides.rs#Glob struct L28
+S:crates/ignore/src/walk.rs#path fn L37-39
+S:crates/matcher/src/lib.rs#Matcher interface L546-1131
+S:crates/cli/src/pattern.rs#patterns_from_path fn L82-96
+S:crates/core/flags/hiargs.rs#Patterns struct L967-970
+S:crates/cli/src/decompress.rs#matcher fn L251-257
+S:crates/core/search.rs#PatternMatcher enum L193-197
+S:crates/printer/src/color.rs#Style~2 class L380-396
+S:crates/globset/src/pathutil.rs#file_name_ext fn L40-54
+S:crates/core/haystack.rs#path fn L108-114
+S:crates/globset/src/lib.rs#GlobSetBuilder struct L566-568
+S:crates/core/main.rs#generate fn L355-369
+S:crates/globset/src/lib.rs#matches fn L401-403
+S:crates/globset/src/glob.rs#GlobMatcher struct L133-138
+S:crates/core/flags/defs.rs#Glob struct L2504
+S:crates/globset/src/lib.rs#GlobSetMatchStrategy~2 class L664-707
+S:crates/globset/src/lib.rs#matches_candidate fn L410-417
+next : card S:crates/globset/src/lib.rs#matches_all
+
+== b read
+S:crates/globset/src/lib.rs#matches_all fn L379-381
+379│    pub fn matches_all<P: AsRef<Path>>(&self, path: P) -> bool {
+380│        self.matches_all_candidate(&Candidate::new(path.as_ref()))
+381│    }
+next : card S:crates/globset/src/lib.rs#matches_all
+
+== c impact
+impact S:crates/globset/src/lib.rs#matches_all fn L379-381
+no resolved caller or importer (dynamic call, string, re-export?)
+next : grep matches_all
+

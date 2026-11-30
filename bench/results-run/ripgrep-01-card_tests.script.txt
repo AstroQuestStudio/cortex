@@ -1,0 +1,22 @@
+== a find
+S:crates/ignore/src/gitignore.rs#parse_excludes_file fn L662-685 — Extract git's `core.excludesfile` config setting from the raw file contents given.
+S:crates/ignore/src/dir.rs#exclude_lowest fn L1296-1308 — Tests that exclude has lower precedent than both .ignore and .gitignore.
+S:crates/ignore/src/walk.rs#git_exclude fn L886-889 — Enables reading `.git/info/exclude` files.
+next : card S:crates/ignore/src/gitignore.rs#parse_excludes_file
+… (22 lignes omises)
+== b card
+S:crates/ignore/src/gitignore.rs#parse_excludes_file fn L662-685
+sig: fn parse_excludes_file(data: &[u8]) -> Option<PathBuf>
+role: Extract git's `core.excludesfile` config setting from the raw file contents given.
+calls 3 (+5 ambiguous): S:crates/ignore/src/gitignore.rs#build, S:crates/globset/src/lib.rs#builder, S:crates/ignore/src/gitignore.rs#expand_tilde
+called by 6 (1 files, L = call line): S:crates/ignore/src/gitignore.rs#gitconfig_excludes_path L587, S:crates/ignore/src/gitignore.rs#parse_excludes_file1 L825, S:crates/ignore/src/gitignore.rs#parse_excludes_file2 L832, S:crates/ignore/src/gitignore.rs#parse_excludes_file3 L839, S:crates/ignore/src/gitignore.rs#parse_excludes_file4 L845, S:crates/ignore/src/gitignore.rs#parse_excludes_file5 L855
+file imported by 6 file(s)
+tests: F:crates/ignore/tests/gitignore_matched_path_or_any_parents_tests.rs, F:crates/ignore/tests/gitignore_skip_bom.rs
+other exports of the file 26: S:crates/ignore/src/gitignore.rs#Glob, S:crates/ignore/src/gitignore.rs#from, S:crates/ignore/src/gitignore.rs#original, S:crates/ignore/src/gitignore.rs#actual, S:crates/ignore/src/gitignore.rs#is_whitelist (+21)
+next : read S:crates/ignore/src/gitignore.rs#parse_excludes_file
+== c impact
+tests to run: 2 for 1 changed file(s): crates/ignore/src/gitignore.rs
+  crates/ignore/tests/gitignore_matched_path_or_any_parents_tests.rs — direct import
+  crates/ignore/tests/gitignore_skip_bom.rs — direct import
+run: cargo test --manifest-path crates/ignore/Cargo.toml gitignore
+next : impact <id> (callers) · peek <test log>

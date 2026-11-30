@@ -4,12 +4,16 @@
 //! token-optimale. Conçu pour remplacer Grep/Read aveugles : on trouve le
 //! contexte EXACT au lieu de tout lire.
 
+mod activity;
 mod aimd;
+mod app;
+mod brain;
 mod atlas;
 mod banc_agent;
 mod batch;
 mod bench;
 mod bench_combo;
+mod bench_run;
 mod comparatif;
 mod config;
 mod confsym;
@@ -37,6 +41,8 @@ mod peek;
 mod profile;
 mod rust_refs;
 mod scrape;
+mod script;
+mod setup;
 mod search;
 mod semantic;
 mod sourcemap;
@@ -498,7 +504,82 @@ enum Cmd {
         action: Option<ConfigAction>,
     },
     /// Runs the MCP server (stdio): tools cortex_find/card/outline/read/overview/impact/path/changed/grep/peek/files/docs/docs_list/list.
-    Mcp,
+    Mcp {
+        /// Expose ONLY `cortex_run` (script mode): a ~300-token tool definition instead of ~4,200.
+        #[arg(long)]
+        compact: bool,
+        /// With --compact: also expose `cortex_find`.
+        #[arg(long)]
+        with_find: bool,
+        /// Default profile plus `cortex_run`.
+        #[arg(long)]
+        with_run: bool,
+    },
+    /// THE HUMAN INTERFACE: a window (no browser bar) to search your indexed projects and follow what
+    /// your agent does. Read-only, local (127.0.0.1, random port, per-launch token), works offline.
+    /// `--install` adds a "Cortex" shortcut to the Start menu and the Desktop (Windows), `--uninstall` removes it.
+    App {
+        /// Port (default: a random free one).
+        #[arg(long, default_value_t = 0)]
+        port: u16,
+        /// Project to open first.
+        #[arg(short, long)]
+        project: Option<String>,
+        /// Do not open a window: just print the URL.
+        #[arg(long)]
+        no_open: bool,
+        /// Create the Start menu and Desktop shortcuts (Windows).
+        #[arg(long)]
+        install: bool,
+        /// Remove the shortcuts.
+        #[arg(long)]
+        uninstall: bool,
+        /// Detach from the console (used by the shortcut).
+        #[arg(long, hide = true)]
+        background: bool,
+    },
+    /// FIRST-TIME SETUP in one command: indexes the current project, registers the MCP server in
+    /// Claude Code (compact profile, small context), installs the `cortex` skill, checks that the
+    /// server answers, and prints the settings of Cursor, Codex, Gemini CLI and VS Code.
+    Setup {
+        /// Project folder (default: current directory).
+        path: Option<PathBuf>,
+        /// Project name (default: the folder name).
+        #[arg(short, long)]
+        name: Option<String>,
+        /// Register ALL tools (plus cortex_run) instead of the compact profile.
+        #[arg(long)]
+        full: bool,
+        /// Do not touch Claude Code's configuration (just print the command).
+        #[arg(long)]
+        no_register: bool,
+        /// Do not install the skill in ~/.claude/skills.
+        #[arg(long)]
+        no_skill: bool,
+        /// Re-register the MCP server even if "cortex" already exists in Claude Code.
+        #[arg(long)]
+        force: bool,
+        /// Also add a "Cortex" app shortcut (Start menu and Desktop, Windows only).
+        #[arg(long)]
+        shortcut: bool,
+    },
+    /// SCRIPT MODE: runs a small JSON script (array of steps {id, tool, args, keep}, variables
+    /// `$a.ids[0]`, `return` + `budget`) in ONE call, on the same index; only the result you ask
+    /// for is printed. `cortex run script.json`, `cortex run -` (stdin), `cortex run -e '<json>'`.
+    /// `cortex run -e '[{"tool":"help"}]'` lists the tools. See docs/RUN.md.
+    Run {
+        /// Script file, or `-` for stdin.
+        script: Option<PathBuf>,
+        /// The script inline (JSON).
+        #[arg(short = 'e', long)]
+        expr: Option<String>,
+        /// Allow the `edit` tool (read-only by default).
+        #[arg(long)]
+        allow_write: bool,
+        /// Default project of the steps.
+        #[arg(short, long)]
+        project: Option<String>,
+    },
     /// Per-project profile (`.cortex/profile.toml`, optional): synonyms, ignored words, folder
     /// boosts and penalties, entry files. Read on every query; no re-index.
     Profile {
@@ -532,6 +613,16 @@ enum Cmd {
     },
     /// UPDATES THE WHOLE knowledge base: all indexes + the galaxy.
     UpdateAll,
+    /// Script mode benchmark: the same multi-step tasks as separate tool calls vs one `cortex_run`
+    /// (calls, characters, ~tokens, key ids kept, tool-definition weight). See docs/RUN.md.
+    BenchRun {
+        /// Task file (default bench/run/tasks.json).
+        #[arg(long)]
+        tasks: Option<PathBuf>,
+        /// Where the raw results go (default bench/results-run).
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
     /// LATENCY bench (architecture v2 §4): open, query (median/p95 over the
     /// relevance bench), `context`, `files`, `grep`, freshness check, single-file
     /// delta update, compaction.
@@ -872,13 +963,77 @@ fn main() {
         Cmd::Galaxy { out } => cmd_galaxy(out),
         Cmd::Viewer { port, no_build } => cmd_viewer(port, no_build),
         Cmd::Config { action } => cmd_config(action),
-        Cmd::Mcp => mcp::serve(),
+        Cmd::Mcp { compact, with_find, with_run } => {
+            mcp::definir_profil(match (compact, with_find, with_run) {
+                (true, true, _) => mcp::Profil::CompactEtFind,
+                (true, false, _) => mcp::Profil::Compact,
+                (false, _, true) => mcp::Profil::CompletEtRun,
+                _ => mcp::Profil::Complet,
+            });
+            mcp::serve()
+        }
+        Cmd::Setup { path, name, full, no_register, no_skill, force, shortcut } => {
+            std::process::exit(setup::run(setup::Options { path, name, full, no_register, no_skill, force, shortcut }))
+        }
+        Cmd::App { port, project, no_open, install, uninstall, background } => {
+            let code = if install {
+                app::installer_raccourcis()
+            } else if uninstall {
+                app::desinstaller_raccourcis()
+            } else {
+                app::run(app::Options { port, projet: project, no_open, arriere_plan: background })
+            };
+            std::process::exit(code)
+        }
+        Cmd::Run { script, expr, allow_write, project } => {
+            let t0 = Instant::now();
+            let src = match (expr, script) {
+                (Some(e), _) => e,
+                (None, Some(p)) if p.as_os_str() != "-" => std::fs::read_to_string(&p).unwrap_or_else(|e| {
+                    eprintln!("cortex run : « {} » illisible : {e}", p.display());
+                    std::process::exit(2);
+                }),
+                (None, Some(_)) => {
+                    use std::io::Read;
+                    let mut b = Vec::new();
+                    let _ = std::io::stdin().read_to_end(&mut b);
+                    String::from_utf8_lossy(&b).to_string()
+                }
+                (None, None) => {
+                    eprintln!("cortex run : pas de script. Exemples : cortex run script.json | cortex run - | cortex run -e '[{{\"tool\":\"help\"}}]'");
+                    std::process::exit(2);
+                }
+            };
+            let valeur: serde_json::Value = match serde_json::from_str(src.trim_start_matches('\u{feff}').trim()) {
+                Ok(v) => v,
+                Err(e) => {
+                    eprintln!("cortex run : script : JSON invalide ({e})");
+                    std::process::exit(2);
+                }
+            };
+            let projet_act = project.clone().unwrap_or_default();
+            match script::lancer(&valeur, allow_write.then_some(true), project) {
+                Ok(r) => {
+                    print!("{}", r.texte);
+                    eprintln!("[cortex run] {} steps, {:.1}ms", r.etapes.len(), t0.elapsed().as_secs_f64() * 1000.0);
+                    activity::enregistrer("cli", "run", &activity::resume_args(&serde_json::json!({ "script": valeur })), &projet_act, t0.elapsed().as_secs_f64() * 1000.0, r.texte.chars().count(), &activity::ids_consultes(&r.texte));
+                }
+                Err(e) => {
+                    eprintln!("cortex run : {e}");
+                    std::process::exit(2);
+                }
+            }
+        }
         Cmd::Profile { action } => cmd_profile(action),
         Cmd::Docs { action } => cmd_docs(action),
         #[cfg(feature = "web")]
         Cmd::Web { action } => web::cli::run(action),
         Cmd::Infra { project, env } => cmd_infra(&project, env),
         Cmd::UpdateAll => cmd_update_all(),
+        Cmd::BenchRun { tasks, out } => bench_run::run(
+            &tasks.unwrap_or_else(|| bench::bench_file("run/tasks.json")),
+            &out.unwrap_or_else(|| PathBuf::from("bench/results-run")),
+        ),
         Cmd::BenchLatence { project, questions, echelle, passes, sans_construction, threads_liste } => {
             let questions = questions.unwrap_or_else(|| bench::bench_file("queries.json"));
             if echelle {
@@ -977,7 +1132,12 @@ fn cmd_outil(nom: &str, appel: outils::Appel, c: Commun) {
     let t0 = Instant::now();
     let handles = require_handles(&c.project, c.no_refresh);
     outils::registre::definir(outils::registre::Ctx::depuis(c.mission.clone(), c.agent.clone(), c.partage, c.frais));
-    print!("{}", outils::executer(&handles, &appel, c.budget));
+    let sortie = outils::executer(&handles, &appel, c.budget);
+    print!("{}", sortie);
+    // Journal d'activité (pour `cortex app`) : l'outil, le premier texte de l'appel, la durée, la taille.
+    let dbg = format!("{:?}", appel);
+    let resume = dbg.split('"').nth(1).unwrap_or("").chars().take(140).collect::<String>();
+    activity::enregistrer("cli", nom, &resume, c.project.as_deref().unwrap_or(""), t0.elapsed().as_secs_f64() * 1000.0, sortie.chars().count(), &activity::ids_consultes(&sortie));
     eprintln!("[cortex {}] {:.1}ms (atlas)", nom, t0.elapsed().as_secs_f64() * 1000.0);
 }
 
@@ -1290,6 +1450,7 @@ fn cmd_grep(needle: &str, project: Option<String>, case_sensitive: bool, max: us
     let (out, n, scanned) = run_grep_on(&handles, needle, case_sensitive, max, budget);
     print!("{}", out);
     eprintln!("[cortex grep] {} occurrence(s) in {:.1}ms ({} files scanned)", n, t0.elapsed().as_secs_f64() * 1000.0, scanned);
+    activity::enregistrer("cli", "grep", needle, project.as_deref().unwrap_or(""), t0.elapsed().as_secs_f64() * 1000.0, out.chars().count(), &activity::ids_consultes(&out));
 }
 
 fn cmd_files(pattern: &str, project: Option<String>, max: usize, no_refresh: bool) {
@@ -1298,6 +1459,7 @@ fn cmd_files(pattern: &str, project: Option<String>, max: usize, no_refresh: boo
     let (out, n) = run_files_on(&handles, pattern, max);
     print!("{}", out);
     eprintln!("[cortex files] {} file(s) in {:.1}ms", n, t0.elapsed().as_secs_f64() * 1000.0);
+    activity::enregistrer("cli", "files", pattern, project.as_deref().unwrap_or(""), t0.elapsed().as_secs_f64() * 1000.0, out.chars().count(), &[]);
 }
 
 fn cmd_list() {

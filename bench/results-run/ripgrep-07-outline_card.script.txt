@@ -1,0 +1,33 @@
+== a find
+S:crates/printer/src/json.rs#JSONBuilder struct L54-56 — A builder for a JSON lines printer.
+S:crates/core/flags/defs.rs#JSON struct L3436 — --json
+S:crates/printer/src/json.rs#JSONSink struct L596-606 — An implementation of `Sink` associated with a matcher and an optional file path for the J…
+next : card S:crates/printer/src/json.rs#JSONBuilder
+… (22 lignes omises)
+== b outline
+F:crates/printer/src/json.rs rust 1058 lines
+imports 10: F:crates/matcher/src/lib.rs, F:crates/printer/src/counter.rs, F:crates/printer/src/jsont.rs, F:crates/printer/src/stats.rs, F:crates/printer/src/util.rs, F:crates/regex/src/lib.rs (+4)
+imported by 1: F:crates/printer/src/lib.rs
+symbols 45 (18 exported):
+  S:crates/printer/src/json.rs#Config struct L25-29 — The configuration for the JSON printer.
+  S:crates/printer/src/json.rs#Config~2 class L31-39
+    S:crates/printer/src/json.rs#default fn L32-38
+  S:crates/printer/src/json.rs#JSONBuilder struct L54-56 export — A builder for a JSON lines printer.
+  S:crates/printer/src/json.rs#JSONBuilder~2 class L58-113
+    S:crates/printer/src/json.rs#new fn L60-62 export — Return a new builder for configuring the JSON printer.
+    S:crates/printer/src/json.rs#build fn L65-71 export — Create a JSON printer that writes results to the given writer.
+    S:crates/printer/src/json.rs#pretty fn L79-82 export — Print JSON in a pretty printed format.
+    S:crates/printer/src/json.rs#always_begin_end fn L91-94 export — When enabled, the `begin` and `end` messages are always emitted, even…
+    S:crates/printer/src/json.rs#replacement fn L106-112 export — Set the bytes that will be used to replace each occurrence of a match…
+  S:crates/printer/src/json.rs#JSON struct L487-491 export
+… (35 lignes omises)
+== c card
+S:crates/printer/src/json.rs#JSONBuilder struct L54-56
+sig: pub struct JSONBuilder
+role: A builder for a JSON lines printer.
+calls 1: S:crates/printer/src/json.rs#Config
+called by 12 (2 files, L = call line): S:crates/core/flags/hiargs.rs#printer_json L599, S:crates/printer/src/json.rs#new L60, S:crates/printer/src/json.rs#pretty L79, S:crates/printer/src/json.rs#always_begin_end L91, S:crates/printer/src/json.rs#replacement L109, S:crates/printer/src/json.rs#new~2 L497, S:crates/printer/src/json.rs#binary_detection L935, S:crates/printer/src/json.rs#max_matches L952 (+4)
+file imported by 1 file(s)
+tests: F:tests/json.rs
+other exports of the file 17: S:crates/printer/src/json.rs#new, S:crates/printer/src/json.rs#build, S:crates/printer/src/json.rs#pretty, S:crates/printer/src/json.rs#always_begin_end, S:crates/printer/src/json.rs#replacement (+12)
+… (1 lignes omises)

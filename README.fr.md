@@ -4,12 +4,12 @@
 
 **Le moteur de contexte code pour agents IA.**<br>
 find, card, read, impact : un agent comprend une base de code en quelques appels et avec ~10 fois
-moins de tokens que grep + lecture de fichiers. Local, instantané, open source.
+moins de tokens que grep + lecture de fichiers. Local, instantané, code source public.
 
 [![CI](https://github.com/AstroQuestStudio/cortex/actions/workflows/ci.yml/badge.svg)](https://github.com/AstroQuestStudio/cortex/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/AstroQuestStudio/cortex?sort=semver)](https://github.com/AstroQuestStudio/cortex/releases/latest)
 [![Téléchargements](https://img.shields.io/github/downloads/AstroQuestStudio/cortex/total?label=t%C3%A9l%C3%A9chargements)](https://github.com/AstroQuestStudio/cortex/releases)
-[![Licence : MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![Licence : PolyForm Shield](https://img.shields.io/badge/licence-PolyForm%20Shield%201.0.0-blue.svg)](LICENSE)
 [![Serveur MCP](https://img.shields.io/badge/MCP-serveur-8A2BE2)](#brancher-son-agent)
 
 **par [AstroQuest](https://astroquest.fr)** · [astroquest.fr/cortex](https://astroquest.fr/cortex) · [English](README.md) · [Spécification](docs/SPEC.md) · [Bancs](docs/BENCHMARKS.md) · [Architecture](docs/ARCHITECTURE.md)
@@ -77,13 +77,20 @@ publiés.
 
 </details>
 
-Puis indexer un projet et l'interroger :
+Puis, dans le dossier de votre projet, **une seule commande** fait le reste (indexe le projet,
+enregistre le serveur MCP dans Claude Code, installe le skill, vérifie que ça répond et dit quoi
+essayer) :
 
 ```sh
 cd mon-projet
-cortex index . --name MonProjet     # quelques secondes ; l'index se tient ensuite à jour seul
+cortex setup
 cortex find "où sont signées les sessions"
 ```
+
+Nouveau ? [docs/QUICKSTART.md](docs/QUICKSTART.md) (en anglais) va de zéro à « mon agent utilise
+Cortex » en deux minutes (Claude Code, Cursor, Codex CLI, Gemini CLI, VS Code), avec la boucle
+Cortex + Spectra. À la main : `cortex index . --name MonProjet` (quelques secondes ; l'index se tient
+ensuite à jour seul).
 
 ## Mesuré, pas promis
 
@@ -209,7 +216,10 @@ ligne `next :` qui propose l'appel le plus utile ensuite. Format spécifié dans
 
 ## Brancher son agent
 
-Cortex est un serveur [MCP](https://modelcontextprotocol.io) en stdio : `cortex mcp`.
+Cortex est un serveur [MCP](https://modelcontextprotocol.io) en stdio : `cortex mcp`. `cortex setup`
+l'enregistre pour vous dans Claude Code ; ce qui suit sert aux autres agents (ou à la main). Pour un
+petit contexte côté agent, prenez le **profil compact**, `cortex mcp --compact --with-find` : deux
+outils (`cortex_run` et `cortex_find`) au lieu de 23 (voir [docs/RUN.md](docs/RUN.md), en anglais).
 
 - **Claude Code** : `/plugin marketplace add AstroQuestStudio/cortex` puis
   `/plugin install cortex@astroquest` (serveur MCP + skill `/cortex`), ou
@@ -237,6 +247,9 @@ Cortex est un serveur [MCP](https://modelcontextprotocol.io) en stdio : `cortex 
 | `peek` / `cortex_peek` | Le bon endroit de N'IMPORTE QUEL gros texte (log de tests, sortie cargo, log serveur, JSON), indexé ou non : `cortex peek <fichier> "<question>"`, `--erreurs` pour les seuls blocs d'échec, sans question un résumé. Lit pareil le texte accentué ou non et la sortie de vitest, cargo, pytest, jest, `go test` et eslint ; `ask` lui passe les fichiers de log dont on parle |
 | `edit` / `cortex_edit` | PLUSIEURS éditions en UN appel (le Code Mode pour tout agent qui a un shell, sous-agents compris) : remplacements exacts (ancre unique, tolérants à l'indentation), insertions de lignes, création de fichiers, remplacement d'un symbole par identifiant (`S:chemin#symbole`, avec les appelants à revérifier si la signature change), renommage mot entier dans tout le projet. Tout ou rien (toutes les erreurs d'un coup), CRLF/LF/BOM conservés fichier par fichier, régression de syntaxe et chemins secrets (`.env*`, `.secrets/`, `.git/`…) refusés, journalisé et annulable (`--annuler`), `--essai` pour prévisualiser. Format texte sans échappement (`@ fichier` / `< ancien` / `> nouveau`) ou JSON ; voir `docs/EDIT.md` | N appels `Edit` + un `Read` par fichier + des tours de correction |
 | `trace` / `cortex_trace` | D'où vient cette erreur ? Une pile (texte de console Chrome/Firefox, Node/vitest/panique Rust, ou JSON de console de Spectra) en entrée ; les symboles source exacts en sortie, cartes de sources résolues (serveur de dev Vite, fichiers `.map`, `--maps dist/` hors ligne), code autour de la ligne, appelants et tests. Voir `docs/TRACE.md` | lire le fichier minifié ou transformé, deviner les lignes |
+| `run` / `cortex_run` | Mode script, plusieurs outils en UN appel : un petit script JSON enchaîne n'importe quel outil ci-dessus (`find`, puis `card` de `$a.ids[0]`, puis `impact --tests`…), ne garde que les lignes demandées et les renvoie sous un budget de jetons. Une étape en erreur n'arrête pas le script ; lecture seule sauf `allow_write`. Toute la surface d'outils derrière une définition d'environ 300 jetons (`cortex mcp --compact`). Voir `docs/RUN.md` | N allers-retours et chaque sortie complète dans le contexte |
+| `app` | **Cortex pour les humains** : une fenêtre (sans barre de navigateur) qui s'ouvre sur le **Cerveau**, le graphe visible de votre code (chaque symbole, chaque appel résolu par Cortex, WebGL2 écrit à la main, mise en page calculée en Rust), où les nœuds que votre agent touche **s'allument en temps réel** ; Ctrl K cherche par-dessus, avec le temps réel du moteur ; export PNG ou page HTML autonome. Aussi la fiche, le code et l'impact d'un symbole, un lanceur de scripts et le fil d'activité. Lecture seule, locale (`127.0.0.1`, port aléatoire, jeton par lancement), fonctionne hors ligne ; `cortex app --install` crée un raccourci Menu Démarrer et Bureau (Windows). Voir `docs/APP.md` (en anglais) | ouvrir les fichiers un par un |
+| `setup` | Première installation en une commande : index, enregistrement du serveur MCP dans Claude Code, installation du skill, vérification que ça répond. Voir `docs/QUICKSTART.md` | cinq étapes à la main |
 | `pack` / `cortex_pack` | De quoi ai-je besoin pour cette tâche ? Une description de tâche en entrée ; les fichiers probables (texte de la tâche + fichiers modifiés ensemble dans l'historique git), symboles clés avec appelants, tests, docs, changements récents et parcours Spectra en sortie, sous un budget (`-b`, 3000 par défaut), en identifiants réutilisables. Voir `docs/PACK.md` | find + overview + une dizaine de lectures |
 | `impact --tests` / `cortex_impact` (`tests: true`) | Quels tests lancer pour ces changements ? Fichiers de test classés pour les fichiers non commités (ou `--depuis <ref>`, `--commit`, identifiants), la commande pour les lancer (`npm run test:resume -- …`, `cargo test …`) et, avec `--parcours`, les recettes Spectra dont les écrans dépendent du changement. Voir `docs/TESTS.md` | tout lancer, ou deviner |
 | `registre` / `cortex_registre` | Plusieurs agents, une mission (`CORTEX_MISSION`) : `card`/`read` avec `--partage` répondent « déjà lu par l'agent X : résumé » pour ce qu'un pair a lu (fichier inchangé). Voir `docs/REGISTRE.md` | chaque agent relit les mêmes symboles |
@@ -281,5 +294,5 @@ Ruby, Swift (Kotlin est livré en 0.6.0) ; libellés de sortie en anglais et sp�
 Si Cortex fait économiser des tokens à votre agent, **mettez une étoile au dépôt** : c'est ainsi
 que d'autres développeurs le trouvent. Voir [CONTRIBUTING.md](CONTRIBUTING.md) : des chiffres
 avant et après chaque changement.
-Licence [MIT](LICENSE) © 2026 [AstroQuest](https://astroquest.fr), qui s'en sert chaque jour sur
+Licence [PolyForm Shield 1.0.0](LICENSE) (code source disponible : libre d'usage, de lecture et de modification, sauf pour construire un produit concurrent) © 2026 [AstroQuest](https://astroquest.fr), qui s'en sert chaque jour sur
 son propre monorepo de 8 000 fichiers.

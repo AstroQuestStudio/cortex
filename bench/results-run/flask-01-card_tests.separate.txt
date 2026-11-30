@@ -1,0 +1,40 @@
+== a find
+S:src/flask/sessions.py#SecureCookieSessionInterface class L284-385 — The default session interface that stores sessions in signed cookies through the :mod:`it…
+S:src/flask/sessions.py#SecureCookieSession class L57-80 — Base class for sessions based on signed cookies.
+S:src/flask/sessions.py#get_signing_serializer fn L303-321
+S:src/flask/app.py#Flask class L81-1536 — The flask object implements a WSGI application and acts as the central object.
+S:src/flask/sessions.py#get_cookie_name fn L171-173 — The name of the session cookie.
+S:src/flask/sessions.py#should_set_cookie fn L233-247
+S:src/flask/sessions.py#get_cookie_httponly fn L195-200
+S:src/flask/sessions.py#get_cookie_secure fn L202-206
+S:src/flask/sessions.py#get_cookie_partitioned fn L215-221
+S:src/flask/sessions.py#get_cookie_domain fn L175-185
+S:src/flask/sessions.py#get_cookie_samesite fn L208-213
+S:src/flask/sessions.py#get_cookie_path fn L187-193
+S:src/flask/sessions.py#SessionInterface class L100-270
+S:examples/tutorial/flaskr/auth.py#login_required fn L19-29
+S:src/flask/sessions.py#SessionMixin class L24-54
+S:src/flask/sessions.py#NullSession class L83-97
+S:tests/test_basic.py#test_session_cookie_setting fn L500-538
+S:src/flask/testing.py#FlaskClient class L109-262
+S:src/flask/json/tag.py#JSONTag class L60-90
+S:src/flask/sessions.py#open_session fn L249-261
+S:src/flask/sessions.py#is_null_session fn L162-169
+S:src/flask/sessions.py#make_null_session fn L150-160
+S:src/flask/helpers.py#flash fn L318-349
+S:src/flask/ctx.py#session fn L368-375
+S:examples/tutorial/tests/conftest.py#auth fn L61-62
+next : card S:src/flask/sessions.py#SecureCookieSessionInterface
+
+== b card
+S:src/flask/sessions.py#SecureCookieSessionInterface class L284-385
+sig: class SecureCookieSessionInterface(SessionInterface)
+role: The default session interface that stores sessions in signed cookies through the :mod:`itsdangerous` module.
+called by 0 (no resolved call; imports: see impact)
+members 3: S:src/flask/sessions.py#get_signing_serializer, S:src/flask/sessions.py#open_session~2, S:src/flask/sessions.py#save_session~2
+next : read S:src/flask/sessions.py#SecureCookieSessionInterface
+
+== c impact
+tests to run: 0 for 1 changed file(s): src/flask/sessions.py
+next : impact <id> (callers) · peek <test log>
+

@@ -1,0 +1,91 @@
+== a find
+S:crates/printer/src/json.rs#JSONBuilder struct L54-56 — A builder for a JSON lines printer.
+S:crates/core/flags/defs.rs#JSON struct L3436 — --json
+S:crates/printer/src/json.rs#JSONSink struct L596-606 — An implementation of `Sink` associated with a matcher and an optional file path for the J…
+S:crates/core/flags/hiargs.rs#printer_json fn L595-604 — Builds a JSON printer.
+S:crates/matcher/src/lib.rs#Output type L159 — This crate provides an interface for regular expressions, with a focus on line oriented s…
+S:crates/printer/src/json.rs#JSONBuilder~2 class L58-113
+S:crates/printer/src/json.rs#JSON struct L487-491
+S:crates/printer/src/jsont.rs#Match struct L86-92
+S:crates/globset/src/glob.rs#Options struct L1085-1091
+S:crates/printer/src/lib.rs#MAX_LOOK_AHEAD const L87
+S:crates/printer/src/json.rs#pretty fn L79-82
+S:crates/core/flags/defs.rs#JSON~2 class L3438-3514
+S:crates/core/flags/lowargs.rs#ContextMode enum L340-345
+S:crates/matcher/src/lib.rs#Output~2 type L175
+S:crates/core/main.rs#print_stats fn L434-483
+S:crates/ignore/src/dir.rs#IgnoreOptions struct L72-90
+S:tests/util.rs#output fn L327-330
+S:crates/core/flags/defs.rs#HyperlinkFormat struct L2898
+S:crates/core/flags/complete/rg.zsh#_rg fn L15-369
+S:crates/printer/src/hyperlink/mod.rs#format fn L48-50
+S:crates/core/flags/hiargs.rs#mode fn L536-538
+S:crates/printer/src/json.rs#match_count fn L621-623
+S:crates/core/search.rs#has_match fn L178-180
+S:crates/ignore/src/lib.rs#into_error_option fn L396-404
+S:tests/json.rs#json_decode fn L148-153
+next : card S:crates/printer/src/json.rs#JSONBuilder
+
+== b outline
+F:crates/printer/src/json.rs rust 1058 lines
+imports 10: F:crates/matcher/src/lib.rs, F:crates/printer/src/counter.rs, F:crates/printer/src/jsont.rs, F:crates/printer/src/stats.rs, F:crates/printer/src/util.rs, F:crates/regex/src/lib.rs (+4)
+imported by 1: F:crates/printer/src/lib.rs
+symbols 45 (18 exported):
+  S:crates/printer/src/json.rs#Config struct L25-29 — The configuration for the JSON printer.
+  S:crates/printer/src/json.rs#Config~2 class L31-39
+    S:crates/printer/src/json.rs#default fn L32-38
+  S:crates/printer/src/json.rs#JSONBuilder struct L54-56 export — A builder for a JSON lines printer.
+  S:crates/printer/src/json.rs#JSONBuilder~2 class L58-113
+    S:crates/printer/src/json.rs#new fn L60-62 export — Return a new builder for configuring the JSON printer.
+    S:crates/printer/src/json.rs#build fn L65-71 export — Create a JSON printer that writes results to the given writer.
+    S:crates/printer/src/json.rs#pretty fn L79-82 export — Print JSON in a pretty printed format.
+    S:crates/printer/src/json.rs#always_begin_end fn L91-94 export — When enabled, the `begin` and `end` messages are always emitted, even…
+    S:crates/printer/src/json.rs#replacement fn L106-112 export — Set the bytes that will be used to replace each occurrence of a match…
+  S:crates/printer/src/json.rs#JSON struct L487-491 export
+  S:crates/printer/src/json.rs#new~2 fn L496-498 export — Return a JSON lines printer with a default configuration that writes…
+  S:crates/printer/src/json.rs#sink fn L504-519 export — Return an implementation of `Sink` for the JSON printer.
+  S:crates/printer/src/json.rs#sink_with_path fn L525-545 export — Return an implementation of `Sink` associated with a file path.
+  S:crates/printer/src/json.rs#write_message fn L549-560 — Write the given message followed by a new line.
+  S:crates/printer/src/json.rs#has_written fn L566-568 export — Returns true if and only if this printer has written at least one byt…
+  S:crates/printer/src/json.rs#get_mut fn L571-573 export — Return a mutable reference to the underlying writer.
+  S:crates/printer/src/json.rs#into_inner fn L577-579 export — Consume this printer and return back ownership of the underlying writ…
+  S:crates/printer/src/json.rs#JSONSink struct L596-606 export — An implementation of `Sink` associated with a matcher and an optional…
+  S:crates/printer/src/json.rs#has_match fn L614-616 export — Returns true if and only if this printer received a match in the prev…
+  S:crates/printer/src/json.rs#match_count fn L621-623 export — Return the total number of matches reported to this sink.
+  S:crates/printer/src/json.rs#binary_byte_offset fn L635-637 export — If binary data was found in the previous search, this returns the off…
+  S:crates/printer/src/json.rs#stats fn L641-643 export — Return a reference to the stats produced by the printer for all searc…
+  S:crates/printer/src/json.rs#record_matches fn L647-680 — Execute the matcher over the given bytes and record the match locatio…
+  S:crates/printer/src/json.rs#replace fn L686-705 — If the configuration specifies a replacement, then this executes the…
+  S:crates/printer/src/json.rs#write_begin_message fn L708-716 — Write the "begin" message.
+  S:crates/printer/src/json.rs#Error type L720
+  S:crates/printer/src/json.rs#matched fn L722-753
+  S:crates/printer/src/json.rs#context fn L755-783
+  S:crates/printer/src/json.rs#binary_data fn L785-800
+  S:crates/printer/src/json.rs#begin fn L802-813
+  S:crates/printer/src/json.rs#finish fn L815-839
+  S:crates/printer/src/json.rs#SubMatches enum L847-851 — SubMatches represents a set of matches in a contiguous range of bytes.
+  S:crates/printer/src/json.rs#new~3 fn L856-883 — Create a new set of match ranges from a set of matches and the corres…
+  S:crates/printer/src/json.rs#empty fn L886-888 — Create an empty set of match ranges.
+  S:crates/printer/src/json.rs#as_slice fn L891-897 — Return this set of match ranges as a slice.
+  S:crates/printer/src/json.rs#SHERLOCK const L908-915
+  S:crates/printer/src/json.rs#printer_contents fn L917-919
+  S:crates/printer/src/json.rs#binary_detection fn L922-947
+    S:crates/printer/src/json.rs#BINARY const L925-932
+  S:crates/printer/src/json.rs#max_matches fn L950-961
+  S:crates/printer/src/json.rs#max_matches_after_context fn L964-993
+  S:crates/printer/src/json.rs#no_match fn L996-1006
+  S:crates/printer/src/json.rs#always_begin_end_no_match fn L1009-1021
+  S:crates/printer/src/json.rs#missing_crlf fn L1024-1056
+next : card S:crates/printer/src/json.rs#JSONBuilder
+
+== c card
+S:crates/printer/src/json.rs#JSONBuilder struct L54-56
+sig: pub struct JSONBuilder
+role: A builder for a JSON lines printer.
+calls 1: S:crates/printer/src/json.rs#Config
+called by 12 (2 files, L = call line): S:crates/core/flags/hiargs.rs#printer_json L599, S:crates/printer/src/json.rs#new L60, S:crates/printer/src/json.rs#pretty L79, S:crates/printer/src/json.rs#always_begin_end L91, S:crates/printer/src/json.rs#replacement L109, S:crates/printer/src/json.rs#new~2 L497, S:crates/printer/src/json.rs#binary_detection L935, S:crates/printer/src/json.rs#max_matches L952 (+4)
+file imported by 1 file(s)
+tests: F:tests/json.rs
+other exports of the file 17: S:crates/printer/src/json.rs#new, S:crates/printer/src/json.rs#build, S:crates/printer/src/json.rs#pretty, S:crates/printer/src/json.rs#always_begin_end, S:crates/printer/src/json.rs#replacement (+12)
+next : read S:crates/printer/src/json.rs#JSONBuilder
+

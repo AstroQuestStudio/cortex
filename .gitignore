@@ -36,3 +36,7 @@
 /bench/web/home*/
 /bench/web/corpus-telecharge/
 /bench/web/.cache/
+
+# script-mode bench: fetched repos and private atlases
+/bench/run/.repos/
+/bench/run/.cortex-home/

@@ -157,6 +157,34 @@ fn open_atlas_handles(project: &Option<String>) -> Vec<crate::atlas::Handle> {
     }
 }
 
+/// Profil d'outils exposés (`cortex mcp`, `--compact`, `--with-find`, `--with-run`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Profil {
+    /// Les outils de toujours (défaut, inchangé).
+    Complet = 0,
+    /// Les outils de toujours + `cortex_run`.
+    CompletEtRun = 1,
+    /// UNIQUEMENT `cortex_run` (définitions minimales).
+    Compact = 2,
+    /// `cortex_run` + `cortex_find`.
+    CompactEtFind = 3,
+}
+
+static PROFIL: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+pub fn definir_profil(p: Profil) {
+    PROFIL.store(p as u8, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn profil() -> Profil {
+    match PROFIL.load(std::sync::atomic::Ordering::Relaxed) {
+        1 => Profil::CompletEtRun,
+        2 => Profil::Compact,
+        3 => Profil::CompactEtFind,
+        _ => Profil::Complet,
+    }
+}
+
 /// Lance le serveur MCP sur stdin/stdout (bloquant).
 pub fn serve() {
     let stdin = std::io::stdin();
@@ -198,7 +226,7 @@ fn handle(req: &Value) -> Option<String> {
             "capabilities": { "tools": {} },
             "serverInfo": { "name": "cortex", "version": env!("CARGO_PKG_VERSION") }
         })),
-        "tools/list" => Ok(tools_list()),
+        "tools/list" => Ok(tools_list_profil(profil())),
         "tools/call" => tools_call(req.get("params")),
         "ping" => Ok(json!({})),
         _ if method.starts_with("notifications/") => return None,
@@ -234,6 +262,54 @@ fn schema(champ: &str, desc: &str, extra: Value) -> Value {
 const ID_DESC: &str = "Id copied from a Cortex output (S:path#symbol, D:path#anchor, F:path), or a symbol name, path, unique path suffix (useX.ts), path:line";
 
 const REGLE: &str = " Output: stable ids to copy as-is into the next call, provenance (path + L<start>-<end>), ✎ = uncommitted, last line \"next : \" = the most useful call to make next.";
+
+/// Définition de l'outil `cortex_run` (mode script, `docs/RUN.md`) : courte, elle renvoie vers `help`.
+fn def_run() -> Value {
+    json!({
+        "name": "cortex_run",
+        "description": "ONE CALL, MANY TOOLS. Send a small JSON script instead of several tool calls; only the result you ask for comes back. Script = array of steps {id, tool, args, keep}; tools: find card read outline overview impact path grep files pack ask changed trace docs (same args as the cortex_* tools). Vars: $a.ids[0] (stable id), $a.lines[n], $a.files[n], $a.text. keep: {ids:N, lines:N, grep:\"txt\", max_tokens:N}. End with {\"return\":[\"b\"],\"budget\":600}. A failing step does not stop the script. Read-only (edit needs allow_write:true). Max 20 steps, 10 s. Unsure which tools exist? Send [{\"tool\":\"help\"}]. Example: [{\"id\":\"a\",\"tool\":\"find\",\"args\":{\"q\":\"where is X\"},\"keep\":{\"ids\":1}},{\"id\":\"b\",\"tool\":\"card\",\"args\":{\"id\":\"$a.ids[0]\"}},{\"return\":[\"b\"]}]",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "script": { "type": "array", "items": { "type": "object" }, "description": "Steps (JSON array)" },
+                "project": { "type": "string", "description": "Default project for the steps (optional)" },
+                "allow_write": { "type": "boolean", "description": "Allow the edit tool (default false)" }
+            },
+            "required": ["script"]
+        }
+    })
+}
+
+/// Liste des outils selon le profil.
+fn tools_list_profil(p: Profil) -> Value {
+    match p {
+        Profil::Complet => tools_list(),
+        Profil::CompletEtRun => {
+            let mut v = tools_list();
+            if let Some(a) = v.get_mut("tools").and_then(|t| t.as_array_mut()) {
+                a.push(def_run());
+            }
+            v
+        }
+        Profil::Compact | Profil::CompactEtFind => {
+            let mut outils = vec![def_run()];
+            if p == Profil::CompactEtFind {
+                if let Some(f) = tools_list_base()["tools"].as_array().and_then(|t| t.iter().find(|x| x["name"] == "cortex_find")) {
+                    outils.push(f.clone());
+                }
+            }
+            json!({ "tools": outils })
+        }
+    }
+}
+
+/// Poids des définitions d'outils d'un profil : (nombre d'outils, caractères du JSON des outils).
+/// Jetons ≈ caractères / 4.
+pub fn poids_definitions(p: Profil) -> (usize, usize) {
+    let v = tools_list_profil(p);
+    let n = v["tools"].as_array().map_or(0, |a| a.len());
+    (n, serde_json::to_string(&v["tools"]).map_or(0, |s| s.chars().count()))
+}
 
 /// Liste des outils : ceux de toujours, plus (feature `web`) les 5 outils `cortex_web_*`.
 fn tools_list() -> Value {
@@ -481,10 +557,42 @@ fn run_outil(args: &Value, appel: crate::outils::Appel) -> String {
 }
 
 fn tools_call(params: Option<&Value>) -> Result<Value, (i64, String)> {
-    use crate::outils::Appel;
     let params = params.ok_or((-32602, "missing params".into()))?;
     let name = params.get("name").and_then(|n| n.as_str()).unwrap_or("");
     let args = params.get("arguments").cloned().unwrap_or(json!({}));
+    // Profil compact : seuls les outils annoncés sont appelables (les étapes d'un script,
+    // elles, passent par `appeler_outil`).
+    let ouvert = match profil() {
+        Profil::Complet | Profil::CompletEtRun => true,
+        Profil::Compact => name == "cortex_run",
+        Profil::CompactEtFind => name == "cortex_run" || name == "cortex_find",
+    };
+    if !ouvert {
+        return Err((-32602, format!("unknown tool '{}'", name)));
+    }
+    let t0 = Instant::now();
+    let text = appeler_outil_code(name, &args)?;
+    crate::activity::enregistrer(
+        "mcp",
+        name.trim_start_matches("cortex_"),
+        &crate::activity::resume_args(&args),
+        args.get("project").and_then(|v| v.as_str()).unwrap_or(""),
+        t0.elapsed().as_secs_f64() * 1000.0,
+        text.chars().count(),
+        &crate::activity::ids_consultes(&text),
+    );
+    Ok(json!({ "content": [ { "type": "text", "text": text } ] }))
+}
+
+/// Appel d'un outil par son nom MCP, sans passer par JSON-RPC : sert aux étapes de `cortex_run`
+/// (même code que le serveur, mêmes garde-fous). Erreur = texte.
+pub(crate) fn appeler_outil(name: &str, args: &Value) -> Result<String, String> {
+    appeler_outil_code(name, args).map_err(|(_, m)| m)
+}
+
+fn appeler_outil_code(name: &str, args: &Value) -> Result<String, (i64, String)> {
+    use crate::outils::Appel;
+    let args = args.clone();
     set_hints(&args);
     // Registre de lectures partagé : mission/agent par argument, sinon par l'environnement du serveur.
     let sarg = |k: &str| args.get(k).and_then(|v| v.as_str()).map(String::from);
@@ -657,6 +765,13 @@ fn tools_call(params: Option<&Value>) -> Result<Value, (i64, String)> {
             }
         }
         "cortex_list" => run_list(),
+        "cortex_run" => {
+            let script = args.get("script").ok_or((-32602, "cortex_run: missing 'script'".to_string()))?;
+            match crate::script::lancer(script, args.get("allow_write").and_then(|v| v.as_bool()), sarg("project")) {
+                Ok(r) => r.texte,
+                Err(e) => format!("cortex_run: {e}\n"),
+            }
+        }
         #[cfg(feature = "web")]
         n if crate::web::cli::MCP_TOOLS.contains(&n) => {
             let ctx = crate::web::cli::Ctx::from_env();
@@ -666,7 +781,7 @@ fn tools_call(params: Option<&Value>) -> Result<Value, (i64, String)> {
         _ => return Err((-32602, format!("unknown tool '{}'", name))),
     };
 
-    Ok(json!({ "content": [ { "type": "text", "text": text } ] }))
+    Ok(text)
 }
 
 // ─── Implémentations (toutes sur l'atlas) ───────────────────────────────────
@@ -757,6 +872,49 @@ mod tests {
         let ok = tools_call(Some(&json!({ "name": "cortex_web_fetch", "arguments": { "url": "http://10.0.0.5/" } }))).unwrap();
         let t = ok["content"][0]["text"].as_str().unwrap();
         assert!(t.contains("refus") && t.contains("10.0.0.5"), "{t}");
+    }
+
+    /// Profils : le défaut garde ses outils, `--with-run` ajoute `cortex_run`, `--compact` n'expose
+    /// que lui (et `cortex_find` en option) ; la définition de `cortex_run` tient en < 400 jetons.
+    #[test]
+    fn profils_et_poids_des_definitions() {
+        let (n_complet, c_complet) = poids_definitions(Profil::Complet);
+        let (n_run, _) = poids_definitions(Profil::CompletEtRun);
+        let (n_compact, c_compact) = poids_definitions(Profil::Compact);
+        let (n_find, _) = poids_definitions(Profil::CompactEtFind);
+        assert_eq!(n_complet, tools_list()["tools"].as_array().unwrap().len());
+        assert!(tools_list()["tools"].as_array().unwrap().iter().all(|t| t["name"] != "cortex_run"));
+        assert_eq!((n_run, n_compact, n_find), (n_complet + 1, 1, 2));
+        assert!(c_compact / 4 < 400, "définition de cortex_run : {} jetons", c_compact / 4);
+        assert!(c_compact * 5 < c_complet, "compact {c_compact} vs complet {c_complet}");
+        let noms: Vec<String> = tools_list_profil(Profil::Compact)["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect();
+        assert_eq!(noms, vec!["cortex_run"]);
+    }
+
+    /// Un script de bout en bout sur un vrai index : find -> card -> erreur isolée -> retour.
+    #[test]
+    fn cortex_run_de_bout_en_bout() {
+        let (name, dir) = projet("run");
+        let script = json!([
+            { "id": "a", "tool": "find", "args": { "q": "alpha" }, "keep": { "ids": 1 } },
+            { "id": "b", "tool": "card", "args": { "id": "$a.ids[0]" } },
+            { "id": "c", "tool": "card", "args": { "id": "$a.ids[7]" } },
+            { "id": "d", "tool": "nope" },
+            { "return": ["b", "c"], "budget": 500 }
+        ]);
+        let out = appeler_outil("cortex_run", &json!({ "script": script, "project": name })).unwrap();
+        assert!(out.contains("== b card") && out.contains("alpha"), "{out}");
+        assert!(out.contains("== c card") && out.contains("seulement"), "{out}");
+        assert!(out.contains("== d nope") && out.contains("outil inconnu"), "{out}");
+        // même fait clé qu'en appel séparé : l'id trouvé par find
+        let seul = appeler_outil("cortex_find", &json!({ "question": "alpha", "project": name })).unwrap();
+        let id = crate::script::identifiants(&seul).remove(0);
+        assert!(out.contains(&id), "{id} absent de {out}");
+        // script invalide : message, pas de panique
+        let e = appeler_outil("cortex_run", &json!({ "script": "pas du json" })).unwrap();
+        assert!(e.contains("JSON invalide"), "{e}");
+        std::fs::remove_dir_all(&dir).ok();
+        clean(&name);
     }
 
     fn voit(name: &str, mot: &str) -> bool {

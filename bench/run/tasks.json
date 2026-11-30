@@ -1,0 +1,449 @@
+{
+ "about": "10 multi-step tasks over 3 public repos (commits pinned in bench/public/*.json). Same steps in both modes; script mode adds keep + return + budget.",
+ "tasks": [
+  {
+   "id": "hono-01-card_tests",
+   "project": "bench-hono",
+   "question": "where are signed cookies verified against their HMAC signature",
+   "expect": [
+    "src/utils/cookie.ts"
+   ],
+   "steps": [
+    {
+     "id": "a",
+     "tool": "find",
+     "args": {
+      "q": "where are signed cookies verified against their HMAC signature"
+     },
+     "keep": {
+      "ids": 3
+     }
+    },
+    {
+     "id": "b",
+     "tool": "card",
+     "args": {
+      "id": "$a.ids[0]"
+     },
+     "keep": {
+      "lines": 10
+     }
+    },
+    {
+     "id": "c",
+     "tool": "impact",
+     "args": {
+      "id": "$a.ids[0]",
+      "tests": true
+     },
+     "keep": {
+      "lines": 8
+     }
+    }
+   ],
+   "return": [
+    "a",
+    "b",
+    "c"
+   ],
+   "budget": 700
+  },
+  {
+   "id": "hono-02-read_impact",
+   "project": "bench-hono",
+   "question": "how does Hono automatically pick the fastest router implementation at runtime",
+   "expect": [
+    "src/router/smart-router/router.ts"
+   ],
+   "steps": [
+    {
+     "id": "a",
+     "tool": "find",
+     "args": {
+      "q": "how does Hono automatically pick the fastest router implementation at runtime"
+     },
+     "keep": {
+      "ids": 3
+     }
+    },
+    {
+     "id": "b",
+     "tool": "read",
+     "args": {
+      "id": "$a.ids[0]"
+     },
+     "keep": {
+      "lines": 30
+     }
+    },
+    {
+     "id": "c",
+     "tool": "impact",
+     "args": {
+      "id": "$a.ids[0]"
+     },
+     "keep": {
+      "lines": 10
+     }
+    }
+   ],
+   "return": [
+    "a",
+    "b",
+    "c"
+   ],
+   "budget": 700
+  },
+  {
+   "id": "hono-04-outline_card",
+   "project": "bench-hono",
+   "question": "where is a JWT checked for expiration and unsupported algorithms",
+   "expect": [
+    "src/utils/jwt/jwt.ts",
+    "src/utils/jwt/types.ts"
+   ],
+   "steps": [
+    {
+     "id": "a",
+     "tool": "find",
+     "args": {
+      "q": "where is a JWT checked for expiration and unsupported algorithms"
+     },
+     "keep": {
+      "ids": 3
+     }
+    },
+    {
+     "id": "b",
+     "tool": "outline",
+     "args": {
+      "id": "$a.files[0]"
+     },
+     "keep": {
+      "lines": 15
+     }
+    },
+    {
+     "id": "c",
+     "tool": "card",
+     "args": {
+      "id": "$a.ids[0]"
+     },
+     "keep": {
+      "lines": 8
+     }
+    }
+   ],
+   "return": [
+    "a",
+    "b",
+    "c"
+   ],
+   "budget": 700
+  },
+  {
+   "id": "hono-06-path",
+   "project": "bench-hono",
+   "question": "where does hono compute and compare the ETag header for caching responses",
+   "expect": [
+    "src/middleware/etag/index.ts"
+   ],
+   "steps": [
+    {
+     "id": "a",
+     "tool": "find",
+     "args": {
+      "q": "where does hono compute and compare the ETag header for caching responses"
+     },
+     "keep": {
+      "ids": 3
+     }
+    },
+    {
+     "id": "b",
+     "tool": "card",
+     "args": {
+      "id": "$a.ids[0]"
+     },
+     "keep": {
+      "lines": 8
+     }
+    },
+    {
+     "id": "c",
+     "tool": "path",
+     "args": {
+      "from": "$a.ids[0]",
+      "to": "$a.ids[1]"
+     },
+     "keep": {
+      "lines": 8
+     }
+    }
+   ],
+   "return": [
+    "a",
+    "b",
+    "c"
+   ],
+   "budget": 700
+  },
+  {
+   "id": "flask-01-card_tests",
+   "project": "bench-flask",
+   "question": "where does Flask sign and encode the session cookie",
+   "expect": [
+    "src/flask/sessions.py"
+   ],
+   "steps": [
+    {
+     "id": "a",
+     "tool": "find",
+     "args": {
+      "q": "where does Flask sign and encode the session cookie"
+     },
+     "keep": {
+      "ids": 3
+     }
+    },
+    {
+     "id": "b",
+     "tool": "card",
+     "args": {
+      "id": "$a.ids[0]"
+     },
+     "keep": {
+      "lines": 10
+     }
+    },
+    {
+     "id": "c",
+     "tool": "impact",
+     "args": {
+      "id": "$a.ids[0]",
+      "tests": true
+     },
+     "keep": {
+      "lines": 8
+     }
+    }
+   ],
+   "return": [
+    "a",
+    "b",
+    "c"
+   ],
+   "budget": 700
+  },
+  {
+   "id": "flask-04-ask_tests",
+   "project": "bench-flask",
+   "question": "how does Flask decide which function handles an uncaught exception and turns it into a 500 response",
+   "expect": [
+    "src/flask/app.py"
+   ],
+   "steps": [
+    {
+     "id": "a",
+     "tool": "ask",
+     "args": {
+      "q": "how does Flask decide which function handles an uncaught exception and turns it into a 500 response"
+     },
+     "keep": {
+      "lines": 20
+     }
+    },
+    {
+     "id": "b",
+     "tool": "impact",
+     "args": {
+      "id": "$a.ids[0]",
+      "tests": true
+     },
+     "keep": {
+      "lines": 8
+     }
+    }
+   ],
+   "return": [
+    "a",
+    "b"
+   ],
+   "budget": 700
+  },
+  {
+   "id": "flask-06-pack_outline",
+   "project": "bench-flask",
+   "question": "what code renders a Jinja template and fires the template_rendered signal",
+   "expect": [
+    "src/flask/templating.py"
+   ],
+   "steps": [
+    {
+     "id": "a",
+     "tool": "pack",
+     "args": {
+      "q": "what code renders a Jinja template and fires the template_rendered signal"
+     },
+     "keep": {
+      "lines": 25
+     }
+    },
+    {
+     "id": "b",
+     "tool": "outline",
+     "args": {
+      "id": "$a.files[0]"
+     },
+     "keep": {
+      "lines": 15
+     }
+    }
+   ],
+   "return": [
+    "a",
+    "b"
+   ],
+   "budget": 700
+  },
+  {
+   "id": "ripgrep-01-card_tests",
+   "project": "bench-ripgrep",
+   "question": "Where is a file path actually tested against parsed .gitignore patterns to decide if it should be excluded?",
+   "expect": [
+    "crates/ignore/src/gitignore.rs"
+   ],
+   "steps": [
+    {
+     "id": "a",
+     "tool": "find",
+     "args": {
+      "q": "Where is a file path actually tested against parsed .gitignore patterns to decide if it should be excluded?"
+     },
+     "keep": {
+      "ids": 3
+     }
+    },
+    {
+     "id": "b",
+     "tool": "card",
+     "args": {
+      "id": "$a.ids[0]"
+     },
+     "keep": {
+      "lines": 10
+     }
+    },
+    {
+     "id": "c",
+     "tool": "impact",
+     "args": {
+      "id": "$a.ids[0]",
+      "tests": true
+     },
+     "keep": {
+      "lines": 8
+     }
+    }
+   ],
+   "return": [
+    "a",
+    "b",
+    "c"
+   ],
+   "budget": 700
+  },
+  {
+   "id": "ripgrep-03-read_impact",
+   "project": "bench-ripgrep",
+   "question": "Where does ripgrep turn a shell-style glob pattern like *.rs or src/** into something it can match against paths?",
+   "expect": [
+    "crates/globset/src/glob.rs"
+   ],
+   "steps": [
+    {
+     "id": "a",
+     "tool": "find",
+     "args": {
+      "q": "Where does ripgrep turn a shell-style glob pattern like *.rs or src/** into something it can match against paths?"
+     },
+     "keep": {
+      "ids": 3
+     }
+    },
+    {
+     "id": "b",
+     "tool": "read",
+     "args": {
+      "id": "$a.ids[0]"
+     },
+     "keep": {
+      "lines": 30
+     }
+    },
+    {
+     "id": "c",
+     "tool": "impact",
+     "args": {
+      "id": "$a.ids[0]"
+     },
+     "keep": {
+      "lines": 10
+     }
+    }
+   ],
+   "return": [
+    "a",
+    "b",
+    "c"
+   ],
+   "budget": 700
+  },
+  {
+   "id": "ripgrep-07-outline_card",
+   "project": "bench-ripgrep",
+   "question": "Where is the code that formats matches as JSON objects for the --json output option?",
+   "expect": [
+    "crates/printer/src/json.rs"
+   ],
+   "steps": [
+    {
+     "id": "a",
+     "tool": "find",
+     "args": {
+      "q": "Where is the code that formats matches as JSON objects for the --json output option?"
+     },
+     "keep": {
+      "ids": 3
+     }
+    },
+    {
+     "id": "b",
+     "tool": "outline",
+     "args": {
+      "id": "$a.files[0]"
+     },
+     "keep": {
+      "lines": 15
+     }
+    },
+    {
+     "id": "c",
+     "tool": "card",
+     "args": {
+      "id": "$a.ids[0]"
+     },
+     "keep": {
+      "lines": 8
+     }
+    }
+   ],
+   "return": [
+    "a",
+    "b",
+    "c"
+   ],
+   "budget": 700
+  }
+ ]
+}

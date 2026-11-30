@@ -1,0 +1,11 @@
+.cb-stage{position:absolute;inset:0;background:#11131b;overflow:hidden}
+.cb-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.cb-stage canvas+canvas{background:transparent}
+.cb-hud{position:absolute;left:14px;bottom:12px;max-width:calc(100% - 28px);font:12px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;color:#b9a68a;pointer-events:none;text-shadow:0 1px 3px #000}
+.cb-title{position:absolute;left:14px;top:12px;font:600 14px system-ui,"Segoe UI",sans-serif;color:#ffcf9a;letter-spacing:.2px;pointer-events:none}
+.cb-info{position:absolute;left:14px;top:40px;max-width:calc(100% - 28px);font:12.5px ui-monospace,Consolas,monospace;color:#f1e6d4;background:#0c0d12cc;border:1px solid #2e2e32;border-radius:6px;padding:5px 10px;pointer-events:none}
+.cb-tools{position:absolute;right:12px;top:10px;display:flex;gap:6px}
+.cb-tools button,.cb-btn{background:#161820cc;color:#d8c8b0;border:1px solid #2e2e32;border-radius:6px;padding:4px 10px;font:12.5px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.cb-tools button:hover,.cb-btn:hover{color:#fff;border-color:#5c5b57}
+body.cb-capture .cb-tools,body.cb-capture .cb-info,body.cb-capture .cb-title{display:none}
+body.cb-capture .cb-hud{opacity:.55}
